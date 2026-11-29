@@ -76,6 +76,7 @@ struct FAura_GameplayEffectContext : public FGameplayEffectContext
 	void SetDebuffDuration(float InDebuffDuration) {DebuffDuration = InDebuffDuration;}
 	void SetDebuffFrequency (float InDebuffFrequency) {DebuffFrequency = InDebuffFrequency;}
 	void SetDebuffDamage (float InDebuffDamage) {DebuffDamage = InDebuffDamage;}
+	void SetDamageType(TSharedPtr<FGameplayTag> InDamageType) {DamageType = InDamageType;}
 	
 protected:
 	

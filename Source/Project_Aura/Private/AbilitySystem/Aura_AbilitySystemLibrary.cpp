@@ -225,9 +225,53 @@ void UAura_AbilitySystemLibrary::SetIsCriticalHit(FGameplayEffectContextHandle& 
 	}
 }
 
+void UAura_AbilitySystemLibrary::SetIsSuccessfulDebuff(FGameplayEffectContextHandle& EffectContextHandle,
+	bool bInSuccessDebuff)
+{
+	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return AuraContext->SetIsSuccessfulDebuff(bInSuccessDebuff);
+	}
+}
+
+void UAura_AbilitySystemLibrary::SetDebuffDamage(FGameplayEffectContextHandle& EffectContextHandle, float InDamage)
+{
+	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return AuraContext->SetDebuffDamage(InDamage);
+	}
+}
+
+void UAura_AbilitySystemLibrary::SetDebuffDuration(FGameplayEffectContextHandle& EffectContextHandle, float InDuration)
+{
+	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return AuraContext->SetDebuffDuration(InDuration);
+	}
+}
+
+void UAura_AbilitySystemLibrary::SetDebuffFrequency(FGameplayEffectContextHandle& EffectContextHandle,
+	float InFrequency)
+{
+	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return AuraContext->SetDebuffFrequency(InFrequency);
+	}
+}
+
+void UAura_AbilitySystemLibrary::SetDamageType(FGameplayEffectContextHandle& EffectContextHandle,
+const FGameplayTag& InDamageType)
+{
+	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		const TSharedPtr<FGameplayTag> DamageTag = MakeShared<FGameplayTag>(InDamageType);
+		return AuraContext->SetDamageType(DamageTag);
+	}
+}
+
 void UAura_AbilitySystemLibrary::GetLivePlayersWithinRadius(const UObject* WorldContextObject,
-	TArray<AActor*>& OutOverlappingActors, const TArray<AActor*>& ActorsToIgnore, float Radius,
-	const FVector& SphereOrigin)
+                                                            TArray<AActor*>& OutOverlappingActors, const TArray<AActor*>& ActorsToIgnore, float Radius,
+                                                            const FVector& SphereOrigin)
 {
 	FCollisionQueryParams SphereParams;
 	SphereParams.AddIgnoredActors(ActorsToIgnore);
