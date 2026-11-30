@@ -2,16 +2,17 @@
 
 #include "AbilitySystem/Aura_AttributeSet.h"
 #include "AbilitySystemBlueprintLibrary.h"
+#include "Aura_AbilityTypes.h"
 #include "GameplayEffectExtension.h"
 #include "Net/UnrealNetwork.h"
 #include "GameFramework/Character.h"
 #include "GameplayTagContainer.h"
 #include "Aura_GameplayTags.h"
 #include "AbilitySystem/Aura_AbilitySystemLibrary.h"
+#include "GameplayEffectComponents/TargetTagsGameplayEffectComponent.h"
 #include "Interaction/CombatInterface.h"
 #include "Interaction/PlayerInterface.h"
 #include "PlayerController/Aura_PlayerController.h"
-#include "Project_Aura/AuraLogChannels.h"
 
 UAura_AttributeSet::UAura_AttributeSet()
 {
@@ -132,6 +133,8 @@ void UAura_AttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallb
 	FEffectProperties Props;
 	SetEffectProperties(Data, Props);
 	
+	if (Props.TargetCharacter->Implements<UCombatInterface>() && ICombatInterface::Execute_IsDead(Props.TargetCharacter)) return;
+	
 	if (Data.EvaluatedData.Attribute == GetHealthAttribute())
 	{
 		SetHealth(FMath::Clamp(GetHealth(),0,GetMaxHealth()));
@@ -215,14 +218,59 @@ void UAura_AttributeSet::HandleIncomingXP(const FEffectProperties& Props)
 			IPlayerInterface::Execute_LevelUp(Props.SourceCharacter);
 			bTopOffHealth = true;
 			bTopOffMana = true;
-				
 		}
 	}
 }
 
 void UAura_AttributeSet::Debuff(const FEffectProperties& Props)
 {
+	const FAura_GameplayTags& GameplayTags = FAura_GameplayTags::Get();
+	FGameplayEffectContextHandle EffectContextHandle = Props.SourceAsc->MakeEffectContext();
+	EffectContextHandle.AddSourceObject(Props.SourceAvatarActor);
 	
+	const float DebuffDamage = UAura_AbilitySystemLibrary::GetDebuffDamage(Props.EffectContextHandle);
+	const float DebuffDuration = UAura_AbilitySystemLibrary::GetDebuffDuration(Props.EffectContextHandle);
+	const float DebuffFrequency = UAura_AbilitySystemLibrary::GetDebuffFrequency(Props.EffectContextHandle);
+	
+	const FGameplayTag DamageType = UAura_AbilitySystemLibrary::GetDamageType(Props.EffectContextHandle);
+	const FString DebuffName = FString::Printf(TEXT("DynamicDebuff_%s"), *DamageType.ToString());
+	
+	UGameplayEffect* DebuffEffect = NewObject<UGameplayEffect>(GetTransientPackage(), FName(DebuffName));
+	
+	DebuffEffect->DurationPolicy = EGameplayEffectDurationType::HasDuration;
+	DebuffEffect->Period = DebuffFrequency;
+	DebuffEffect->DurationMagnitude = FScalableFloat(DebuffDuration);
+	
+	/*
+	 *Granting the Debuff Tag for future implementati
+	 */
+	//DebuffEffect->InheritableOwnedTagsContainer.AddTag(GameplayTags.DamageToDebuffTagsMap[DamageType]);
+	FInheritedTagContainer GrantedTags;
+	GrantedTags.AddTag(GameplayTags.DamageToDebuffTagsMap[DamageType]);
+	
+	UTargetTagsGameplayEffectComponent& TargetTagsComponent =DebuffEffect->FindOrAddComponent<UTargetTagsGameplayEffectComponent>();
+	TargetTagsComponent.SetAndApplyTargetTagChanges(GrantedTags);
+	
+	PRAGMA_DISABLE_DEPRECATION_WARNINGS
+	DebuffEffect->StackingType = EGameplayEffectStackingType::AggregateBySource;
+	PRAGMA_ENABLE_DEPRECATION_WARNINGS
+	
+	DebuffEffect->StackLimitCount = 1;
+	
+	const int32 Index = DebuffEffect->Modifiers.Num();
+	DebuffEffect->Modifiers.Add(FGameplayModifierInfo());
+	FGameplayModifierInfo& ModifierInfo = DebuffEffect->Modifiers[Index];
+	ModifierInfo.ModifierMagnitude = FScalableFloat(DebuffDamage);
+	ModifierInfo.ModifierOp = EGameplayModOp::Additive;
+	ModifierInfo.Attribute = GetIncomingDamageAttribute();
+	
+	if (FGameplayEffectSpec* MutableSpec = new FGameplayEffectSpec(DebuffEffect, EffectContextHandle, 1))
+	{
+		FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get());
+		const TSharedPtr<FGameplayTag> DebuffDamageType = MakeShared<FGameplayTag>(DamageType);
+		AuraContext->SetDamageType(DebuffDamageType);
+		Props.TargetAsc->ApplyGameplayEffectSpecToSelf(*MutableSpec);
+	}
 }
 
 void UAura_AttributeSet::PostAttributeChange(const FGameplayAttribute& Attribute, float OldValue, float NewValue)
