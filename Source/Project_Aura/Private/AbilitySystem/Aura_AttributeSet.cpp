@@ -242,7 +242,7 @@ void UAura_AttributeSet::Debuff(const FEffectProperties& Props)
 	DebuffEffect->DurationMagnitude = FScalableFloat(DebuffDuration);
 	
 	/*
-	 *Granting the Debuff Tag for future implementati
+	 *Granting the Debuff Tag for future implementation
 	 */
 	//DebuffEffect->InheritableOwnedTagsContainer.AddTag(GameplayTags.DamageToDebuffTagsMap[DamageType]);
 	FInheritedTagContainer GrantedTags;

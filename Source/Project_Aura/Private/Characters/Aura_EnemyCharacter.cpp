@@ -140,7 +140,7 @@ void AAura_EnemyCharacter::InitializeAbilityActorInfo()
 	{
 		InitializeDefaultAttributes();
 	}
-	
+	OnAscRegisteredDelegate.Broadcast(AbilitySystemComponent);
 }
 
 void AAura_EnemyCharacter::InitializeDefaultAttributes() const

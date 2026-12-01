@@ -14,6 +14,7 @@ class UGameplayAbility;
 class UGameplayEffect;
 class UAttributeSet;
 class UAbilitySystemComponent;
+class UDebuff_NiagaraComponent;
 
 UCLASS(Abstract)
 class PROJECT_AURA_API AAura_BaseCharacter : public ACharacter, public IAbilitySystemInterface, public ICombatInterface
@@ -37,6 +38,8 @@ public:
 	virtual int32 GetMinionCount_Implementation() override;
 	virtual void UpdateMinionCount_Implementation(int32 Amount) override;
 	virtual ECharacterClass GetCharacterClass_Implementation() override;
+	virtual FOnAscRegisteredSignature GetOnAscRegisteredDelegate() override;
+	FORCEINLINE virtual FOnCharacterDeathSignature& GetOnCharacterDeathDelegate() override;
 	/* ~End ICombatInterface*/
 	
 	UFUNCTION(netmulticast, Reliable)
@@ -60,6 +63,9 @@ public:
 	
 	UPROPERTY(EditAnywhere, Category="Aura|Combat")
 	TArray<FTaggedMontage> AttackMontages;
+	
+	FOnAscRegisteredSignature OnAscRegisteredDelegate;
+	FOnCharacterDeathSignature OnCharacterDeathDelegate;
 	
 protected:
 	virtual void InitializeAbilityActorInfo();
@@ -100,6 +106,9 @@ protected:
 	USoundBase* DeathSound;
 	
 	int32 MinionCount = 0;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Aura|Combat")
+	TObjectPtr<UDebuff_NiagaraComponent> BurnDebuffComponent;
 
 public: /*Setters and Getters*/
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;

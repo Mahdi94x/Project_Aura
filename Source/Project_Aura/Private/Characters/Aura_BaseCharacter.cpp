@@ -2,7 +2,9 @@
 
 #include "Characters/Aura_BaseCharacter.h"
 #include "AbilitySystemComponent.h"
+#include "Aura_GameplayTags.h"
 #include "AbilitySystem/Aura_AbilitySystemComponent.h"
+#include "AbilitySystem/Debuff/Debuff_NiagaraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Project_Aura/Project_Aura.h"
@@ -10,6 +12,10 @@
 AAura_BaseCharacter::AAura_BaseCharacter()
 {
 	PrimaryActorTick.bCanEverTick = false;
+	
+	BurnDebuffComponent = CreateDefaultSubobject<UDebuff_NiagaraComponent>("BurnDebuffComponent");
+	BurnDebuffComponent->SetupAttachment(GetRootComponent());
+	BurnDebuffComponent->DebuffTag = FAura_GameplayTags::Get().Debuff_Burn;
 	
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 	GetCapsuleComponent()->SetGenerateOverlapEvents(false);
@@ -71,6 +77,7 @@ void AAura_BaseCharacter::MulticastHandleDeath_Implementation() /*Client and Ser
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Dissolve();
 	bDead = true;
+	OnCharacterDeathDelegate.Broadcast(this);
 }
 
 bool AAura_BaseCharacter::IsDead_Implementation() const
@@ -118,6 +125,16 @@ void AAura_BaseCharacter::UpdateMinionCount_Implementation(int32 Amount)
 ECharacterClass AAura_BaseCharacter::GetCharacterClass_Implementation()
 {
 	return this->CharacterClass;
+}
+
+FOnAscRegisteredSignature AAura_BaseCharacter::GetOnAscRegisteredDelegate()
+{
+	return this->OnAscRegisteredDelegate;
+}
+
+FOnCharacterDeathSignature& AAura_BaseCharacter::GetOnCharacterDeathDelegate()
+{
+	return this->OnCharacterDeathDelegate;
 }
 
 void AAura_BaseCharacter::Dissolve()

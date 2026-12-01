@@ -69,6 +69,7 @@ void AAura_PlayerCharacter::InitializeAbilityActorInfo()
 	
 	AbilitySystemComponent = AuraPlayerState->GetAbilitySystemComponent();
 	AttributeSet = AuraPlayerState->GetAttributeSet();
+	OnAscRegisteredDelegate.Broadcast(AbilitySystemComponent);
 	
 	if (AAura_PlayerController* AuraPlayerController = Cast<AAura_PlayerController>(GetController()))
 	{
