@@ -29,7 +29,7 @@ public:
 	virtual int32 GetCharacterLevel_Implementation() override;
 	virtual FVector GetCombatSocketLocation_Implementation(const FGameplayTag& SocketTag) override;
 	virtual UAnimMontage* GetHitReactMontage_Implementation() override;
-	virtual void Die() override;
+	virtual void Die(const FVector& DeathImpulse) override;
 	virtual bool IsDead_Implementation() const override;
 	virtual AActor* GetAvatar_Implementation() override;
 	virtual TArray<FTaggedMontage> GetAttackTaggedMontages_Implementation() override;
@@ -43,7 +43,7 @@ public:
 	/* ~End ICombatInterface*/
 	
 	UFUNCTION(netmulticast, Reliable)
-	virtual void MulticastHandleDeath();
+	virtual void MulticastHandleDeath(const FVector& DeathImpulse);
 	
 	/* ~Begin Dissolve Effect*/
 	UFUNCTION(BlueprintImplementableEvent)

@@ -1,5 +1,4 @@
-#include "Debuff_NiagaraComponent.h"
-
+#include "AbilitySystem/Debuff/Debuff_NiagaraComponent.h"
 #include "AbilitySystemComponent.h"
 #include "Interaction/CombatInterface.h"
 
@@ -38,7 +37,10 @@ void UDebuff_NiagaraComponent::BeginPlay()
 
 void UDebuff_NiagaraComponent::DebuffTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
 {
-	if (NewCount > 0) Activate();
+	const bool bValidOwner = IsValid(GetOwner());
+	const bool bAliveOwner = GetOwner()->Implements<UCombatInterface>() && !ICombatInterface::Execute_IsDead(GetOwner());
+		
+	if (NewCount > 0 && bValidOwner && bAliveOwner) Activate();
 	else Deactivate();
 }
 

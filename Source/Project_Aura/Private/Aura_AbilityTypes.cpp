@@ -68,6 +68,10 @@ bool FAura_GameplayEffectContext::NetSerialize(FArchive& Ar, UPackageMap* Map, b
 		{
 			RepBits |= 1 << 13;
 		}
+		if (!DeathImpulse.IsZero())
+		{
+			RepBits |= 1 << 14;
+		}
 	}
 
 	/*BitMasking*/
@@ -148,6 +152,10 @@ bool FAura_GameplayEffectContext::NetSerialize(FArchive& Ar, UPackageMap* Map, b
 			}
 		}
 		DamageType->NetSerialize(Ar, Map, bOutSuccess);
+	}
+	if (RepBits & (1 << 14))
+	{
+		DeathImpulse.NetSerialize(Ar, Map, bOutSuccess);
 	}
 	
 	if (Ar.IsLoading())

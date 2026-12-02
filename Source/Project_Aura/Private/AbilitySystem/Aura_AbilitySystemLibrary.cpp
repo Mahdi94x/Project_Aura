@@ -208,6 +208,15 @@ FGameplayTag UAura_AbilitySystemLibrary::GetDamageType(const FGameplayEffectCont
 	return FGameplayTag();
 }
 
+FVector UAura_AbilitySystemLibrary::GetDeathImpulse(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FAura_GameplayEffectContext* AuraContext = static_cast<const FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return AuraContext->GetDeathImpulse();
+	}
+	return FVector::ZeroVector;
+}
+
 void UAura_AbilitySystemLibrary::SetIsBlockedHit(FGameplayEffectContextHandle& EffectContextHandle, bool bIsBlockedHit)
 {
 	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
@@ -269,6 +278,15 @@ const FGameplayTag& InDamageType)
 	}
 }
 
+void UAura_AbilitySystemLibrary::SetDeathImpulse(FGameplayEffectContextHandle& EffectContextHandle,
+	const FVector& InDeathImpulse)
+{
+	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return AuraContext->SetDeathImpulse(InDeathImpulse);
+	}
+}
+
 void UAura_AbilitySystemLibrary::GetLivePlayersWithinRadius(const UObject* WorldContextObject,
                                                             TArray<AActor*>& OutOverlappingActors, const TArray<AActor*>& ActorsToIgnore, float Radius,
                                                             const FVector& SphereOrigin)
@@ -315,6 +333,7 @@ FGameplayEffectContextHandle UAura_AbilitySystemLibrary::ApplyDamageEffect(
 	
 	FGameplayEffectContextHandle EffectContextHandle = DamageEffectParams.SourceAsc->MakeEffectContext();
 	EffectContextHandle.AddSourceObject(SourceAvatarActor);
+	SetDeathImpulse(EffectContextHandle, DamageEffectParams.DeathImpulse);
 	
 	const FGameplayEffectSpecHandle SpecHandle = DamageEffectParams.SourceAsc->MakeOutgoingSpec
 	(DamageEffectParams.DamageGameplayEffectClass, DamageEffectParams.AbilityLevel,EffectContextHandle);

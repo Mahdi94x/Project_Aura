@@ -44,6 +44,12 @@ struct FDamageEffectParams
 	
 	UPROPERTY()
 	float DebuffFrequency = 0.f;
+	
+	UPROPERTY()
+	float DeathImpulseMagnitude = 0.f;
+	
+	UPROPERTY()
+	FVector DeathImpulse = FVector::ZeroVector;
 };
 
 USTRUCT(BlueprintType)
@@ -68,6 +74,7 @@ struct FAura_GameplayEffectContext : public FGameplayEffectContext
 	float GetDebuffFrequency() const {return DebuffFrequency;}
 	float GetDebuffDamage() const {return DebuffDamage;}
 	TSharedPtr<FGameplayTag> GetDamageType() const {return DamageType;}
+	FVector GetDeathImpulse() const {return DeathImpulse;}
 	
 	/*Setters*/
 	void SetBlockedHit(bool bNewBlockedHit) {bIsBlockedHit = bNewBlockedHit;}
@@ -77,6 +84,7 @@ struct FAura_GameplayEffectContext : public FGameplayEffectContext
 	void SetDebuffFrequency (float InDebuffFrequency) {DebuffFrequency = InDebuffFrequency;}
 	void SetDebuffDamage (float InDebuffDamage) {DebuffDamage = InDebuffDamage;}
 	void SetDamageType(TSharedPtr<FGameplayTag> InDamageType) {DamageType = InDamageType;}
+	void SetDeathImpulse(const FVector& InDeathImpulse) {DeathImpulse = InDeathImpulse;}
 	
 protected:
 	
@@ -99,6 +107,8 @@ protected:
 	float DebuffDamage = 0.f;
 	
 	TSharedPtr<FGameplayTag> DamageType;
+	
+	FVector DeathImpulse = FVector::ZeroVector; 
 };
 
 template<>

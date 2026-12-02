@@ -71,14 +71,14 @@ int32 AAura_EnemyCharacter::GetCharacterLevel_Implementation()
 	return this->Level;
 }
 
-void AAura_EnemyCharacter::Die()
+void AAura_EnemyCharacter::Die(const FVector& DeathImpulse)
 {
 	SetLifeSpan(LifeSpan);
 	if (AuraAIController && AuraAIController->GetBlackboardComponent())
 	{
 		AuraAIController->GetBlackboardComponent()->SetValueAsBool(FName("Dead"), true);
 	}
-	Super::Die();
+	Super::Die(DeathImpulse);
 }
 
 void AAura_EnemyCharacter::BeginPlay()

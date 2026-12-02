@@ -74,6 +74,8 @@ void AAura_ProjectileActor::OnSphereOverlap(UPrimitiveComponent* OverlappedCompo
 	{
 		if (UAbilitySystemComponent* TargetAsc = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(OtherActor))
 		{
+			const FVector DeathImpulse = GetActorForwardVector() * DamageEffectParams.DeathImpulseMagnitude;
+			DamageEffectParams.DeathImpulse = DeathImpulse;
 			DamageEffectParams.TargetAsc = TargetAsc;
 			UAura_AbilitySystemLibrary::ApplyDamageEffect(DamageEffectParams);
 		}

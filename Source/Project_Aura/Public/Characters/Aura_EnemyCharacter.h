@@ -33,7 +33,7 @@ public:
 
 	// ~ Begin ICombat Interface
 	virtual int32 GetCharacterLevel_Implementation() override;
-	virtual void Die() override;
+	virtual void Die(const FVector& DeathImpulse) override;
 	// ~ End ICombat Interface
 	
 	UPROPERTY(BlueprintAssignable, Category="Aura|Attributes")

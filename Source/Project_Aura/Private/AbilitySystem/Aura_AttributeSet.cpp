@@ -165,12 +165,13 @@ void UAura_AttributeSet::HandleIncomingDamage(const FEffectProperties& Props)
 	{
 		const float NewHealth = GetHealth() - LocalIncomingDamage;
 		SetHealth(FMath::Clamp(NewHealth,0,GetMaxHealth()));
-			
-		if (const bool bFatal = NewHealth <= 0.f)
+		const bool bFatal = NewHealth <= 0.f;
+		
+		if (bFatal)
 		{
 			if (const TScriptInterface<ICombatInterface> CombatInterface = Props.TargetAvatarActor)
 			{
-				CombatInterface->Die();
+				CombatInterface->Die(UAura_AbilitySystemLibrary::GetDeathImpulse(Props.EffectContextHandle));
 			}
 			SendXPEvent(Props);
 		}

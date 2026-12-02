@@ -55,24 +55,26 @@ UAnimMontage* AAura_BaseCharacter::GetHitReactMontage_Implementation()
 	return this->HitReactMontage;
 }
 
-void AAura_BaseCharacter::Die() /*Server Only*/
+void AAura_BaseCharacter::Die(const FVector& DeathImpulse) /*Server Only*/
 {
 	Weapon->DetachFromComponent(FDetachmentTransformRules(EDetachmentRule::KeepWorld, true));
-	MulticastHandleDeath();
+	MulticastHandleDeath(DeathImpulse);
 }
 
-void AAura_BaseCharacter::MulticastHandleDeath_Implementation() /*Client and Server*/
+void AAura_BaseCharacter::MulticastHandleDeath_Implementation(const FVector& DeathImpulse) /*Client and Server*/
 {
 	UGameplayStatics::PlaySoundAtLocation(this, DeathSound, GetActorLocation(), GetActorRotation());
 	
 	Weapon->SetSimulatePhysics(true);
 	Weapon->SetEnableGravity(true);
 	Weapon->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
+	Weapon->AddImpulse(DeathImpulse * 0.1f, NAME_None, true);
 	
 	GetMesh()->SetSimulatePhysics(true);
 	GetMesh()->SetEnableGravity(true);
 	GetMesh()->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
 	GetMesh()->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+	GetMesh()->AddImpulse(DeathImpulse, NAME_None, true);
 
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Dissolve();

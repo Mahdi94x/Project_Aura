@@ -32,6 +32,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage")
 	FScalableFloat Damage;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage")
+	float DeathImpulseMagnitude = 60.f;
+	
 	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage|Debuff")
 	float DebuffChance = 20.f;
 	
