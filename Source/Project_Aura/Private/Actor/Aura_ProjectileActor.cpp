@@ -76,6 +76,18 @@ void AAura_ProjectileActor::OnSphereOverlap(UPrimitiveComponent* OverlappedCompo
 		{
 			const FVector DeathImpulse = GetActorForwardVector() * DamageEffectParams.DeathImpulseMagnitude;
 			DamageEffectParams.DeathImpulse = DeathImpulse;
+			
+			/*Setting Knockback Vector*/
+			if (const bool bKnockback = FMath::RandRange(1,100) < DamageEffectParams.KnockbackChance)
+			{
+				FRotator Rotation = GetActorRotation();
+				Rotation.Pitch = 45.f;
+				
+				const FVector KnockbackDirection = Rotation.Vector();
+				const FVector KnockbackForce = KnockbackDirection * DamageEffectParams.KnockbackForceMagnitude;
+				DamageEffectParams.KnockbackForce = KnockbackForce;
+			}
+			
 			DamageEffectParams.TargetAsc = TargetAsc;
 			UAura_AbilitySystemLibrary::ApplyDamageEffect(DamageEffectParams);
 		}

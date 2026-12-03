@@ -180,6 +180,12 @@ void UAura_AttributeSet::HandleIncomingDamage(const FEffectProperties& Props)
 			FGameplayTagContainer TagContainer;
 			TagContainer.AddTag(FAura_GameplayTags::Get().HitReact);
 			Props.TargetAsc->TryActivateAbilitiesByTag(TagContainer);
+			
+			const FVector& KnockbackForce = UAura_AbilitySystemLibrary::GetKnockbackForce(Props.EffectContextHandle);
+			if (!KnockbackForce.IsNearlyZero(1.f))
+			{
+				Props.TargetCharacter->LaunchCharacter(KnockbackForce, true, true);
+			}
 		}
 			
 		const bool bBlockedHit = UAura_AbilitySystemLibrary::IsBlockedHit(Props.EffectContextHandle);

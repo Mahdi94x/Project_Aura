@@ -50,6 +50,15 @@ struct FDamageEffectParams
 	
 	UPROPERTY()
 	FVector DeathImpulse = FVector::ZeroVector;
+	
+	UPROPERTY()
+	float KnockbackForceMagnitude = 0.f;
+	
+	UPROPERTY()
+	float KnockbackChance = 0.f;
+	
+	UPROPERTY()
+	FVector KnockbackForce = FVector::ZeroVector;
 };
 
 USTRUCT(BlueprintType)
@@ -75,6 +84,7 @@ struct FAura_GameplayEffectContext : public FGameplayEffectContext
 	float GetDebuffDamage() const {return DebuffDamage;}
 	TSharedPtr<FGameplayTag> GetDamageType() const {return DamageType;}
 	FVector GetDeathImpulse() const {return DeathImpulse;}
+	FVector GetKnockbackForce() const {return KnockbackForce;}
 	
 	/*Setters*/
 	void SetBlockedHit(bool bNewBlockedHit) {bIsBlockedHit = bNewBlockedHit;}
@@ -85,6 +95,7 @@ struct FAura_GameplayEffectContext : public FGameplayEffectContext
 	void SetDebuffDamage (float InDebuffDamage) {DebuffDamage = InDebuffDamage;}
 	void SetDamageType(TSharedPtr<FGameplayTag> InDamageType) {DamageType = InDamageType;}
 	void SetDeathImpulse(const FVector& InDeathImpulse) {DeathImpulse = InDeathImpulse;}
+	void SetKnockbackForce(const FVector& InForce) {KnockbackForce = InForce;}
 	
 protected:
 	
@@ -108,7 +119,11 @@ protected:
 	
 	TSharedPtr<FGameplayTag> DamageType;
 	
+	UPROPERTY()
 	FVector DeathImpulse = FVector::ZeroVector; 
+	
+	UPROPERTY()
+	FVector KnockbackForce = FVector::ZeroVector;
 };
 
 template<>

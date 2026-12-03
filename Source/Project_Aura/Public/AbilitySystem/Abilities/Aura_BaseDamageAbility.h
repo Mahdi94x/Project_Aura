@@ -33,18 +33,24 @@ protected:
 	FScalableFloat Damage;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage")
-	float DeathImpulseMagnitude = 60.f;
+	float DeathImpulseMagnitude = 1000.f;
 	
-	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage|Debuff")
+	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage")
+	float KnockbackForceMagnitude = 500.f;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage")
+	float KnockbackChance = 0.f;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage")
 	float DebuffChance = 20.f;
 	
-	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage|Debuff")
+	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage")
 	float DebuffDamage = 5.f;
 	
-	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage|Debuff")
+	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage")
 	float DebuffFrequency = 1.f;
 	
-	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage|Debuff")
+	UPROPERTY(EditDefaultsOnly, Category = "Aura|Damage")
 	float DebuffDuration = 5.f;
 	
 	UFUNCTION(BlueprintPure)

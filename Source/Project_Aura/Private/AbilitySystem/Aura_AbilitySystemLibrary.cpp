@@ -217,11 +217,20 @@ FVector UAura_AbilitySystemLibrary::GetDeathImpulse(const FGameplayEffectContext
 	return FVector::ZeroVector;
 }
 
+FVector UAura_AbilitySystemLibrary::GetKnockbackForce(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FAura_GameplayEffectContext* AuraContext = static_cast<const FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return AuraContext->GetKnockbackForce();
+	}
+	return FVector::ZeroVector;
+}
+
 void UAura_AbilitySystemLibrary::SetIsBlockedHit(FGameplayEffectContextHandle& EffectContextHandle, bool bIsBlockedHit)
 {
 	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
 	{
-		return AuraContext->SetBlockedHit(bIsBlockedHit);
+		AuraContext->SetBlockedHit(bIsBlockedHit);
 	}
 }
 
@@ -230,7 +239,7 @@ void UAura_AbilitySystemLibrary::SetIsCriticalHit(FGameplayEffectContextHandle& 
 {
 	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
 	{
-		return AuraContext->SetCriticalHit(bIsCriticalHit);
+		AuraContext->SetCriticalHit(bIsCriticalHit);
 	}
 }
 
@@ -239,7 +248,7 @@ void UAura_AbilitySystemLibrary::SetIsSuccessfulDebuff(FGameplayEffectContextHan
 {
 	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
 	{
-		return AuraContext->SetIsSuccessfulDebuff(bInSuccessDebuff);
+		AuraContext->SetIsSuccessfulDebuff(bInSuccessDebuff);
 	}
 }
 
@@ -247,7 +256,7 @@ void UAura_AbilitySystemLibrary::SetDebuffDamage(FGameplayEffectContextHandle& E
 {
 	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
 	{
-		return AuraContext->SetDebuffDamage(InDamage);
+		AuraContext->SetDebuffDamage(InDamage);
 	}
 }
 
@@ -255,7 +264,7 @@ void UAura_AbilitySystemLibrary::SetDebuffDuration(FGameplayEffectContextHandle&
 {
 	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
 	{
-		return AuraContext->SetDebuffDuration(InDuration);
+		AuraContext->SetDebuffDuration(InDuration);
 	}
 }
 
@@ -264,7 +273,7 @@ void UAura_AbilitySystemLibrary::SetDebuffFrequency(FGameplayEffectContextHandle
 {
 	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
 	{
-		return AuraContext->SetDebuffFrequency(InFrequency);
+		AuraContext->SetDebuffFrequency(InFrequency);
 	}
 }
 
@@ -274,7 +283,7 @@ const FGameplayTag& InDamageType)
 	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
 	{
 		const TSharedPtr<FGameplayTag> DamageTag = MakeShared<FGameplayTag>(InDamageType);
-		return AuraContext->SetDamageType(DamageTag);
+		AuraContext->SetDamageType(DamageTag);
 	}
 }
 
@@ -283,7 +292,16 @@ void UAura_AbilitySystemLibrary::SetDeathImpulse(FGameplayEffectContextHandle& E
 {
 	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
 	{
-		return AuraContext->SetDeathImpulse(InDeathImpulse);
+		AuraContext->SetDeathImpulse(InDeathImpulse);
+	}
+}
+
+void UAura_AbilitySystemLibrary::SetKnockbackForce(FGameplayEffectContextHandle& EffectContextHandle,
+	const FVector& InKnockbackForce)
+{
+	if (FAura_GameplayEffectContext* AuraContext = static_cast<FAura_GameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		AuraContext->SetKnockbackForce(InKnockbackForce);
 	}
 }
 
@@ -332,8 +350,10 @@ FGameplayEffectContextHandle UAura_AbilitySystemLibrary::ApplyDamageEffect(
 	const FAura_GameplayTags GameplayTags = FAura_GameplayTags::Get();
 	
 	FGameplayEffectContextHandle EffectContextHandle = DamageEffectParams.SourceAsc->MakeEffectContext();
+	
 	EffectContextHandle.AddSourceObject(SourceAvatarActor);
 	SetDeathImpulse(EffectContextHandle, DamageEffectParams.DeathImpulse);
+	SetKnockbackForce(EffectContextHandle, DamageEffectParams.KnockbackForce);
 	
 	const FGameplayEffectSpecHandle SpecHandle = DamageEffectParams.SourceAsc->MakeOutgoingSpec
 	(DamageEffectParams.DamageGameplayEffectClass, DamageEffectParams.AbilityLevel,EffectContextHandle);
