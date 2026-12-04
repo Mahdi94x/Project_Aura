@@ -35,6 +35,18 @@ FDamageEffectParams UAura_BaseDamageAbility::MakeDamageEffectParamsFromAbilityDe
 	Params.KnockbackForceMagnitude = KnockbackForceMagnitude;
 	Params.KnockbackChance = KnockbackChance;
 	
+	if (IsValid(TargetActor)) 
+	{
+		FRotator Rotation = (TargetActor->GetActorLocation() - GetAvatarActorFromActorInfo()->GetActorLocation()).Rotation();
+		Rotation.Pitch = 45.f;
+		const FVector ToTarget = Rotation.Vector();
+		
+		/*Initial values for knockback force and death impulse,
+		could be overridden in child classes like Aura_ProjectileSpellGA*/
+		Params.KnockbackForce = ToTarget * KnockbackForceMagnitude;
+		Params.DeathImpulse = ToTarget * DeathImpulseMagnitude;
+	}
+	
 	return Params;
 }
 

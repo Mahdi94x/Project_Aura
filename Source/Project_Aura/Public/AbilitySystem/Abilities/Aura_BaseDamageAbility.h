@@ -18,7 +18,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void CauseDamage_Melee(AActor* TargetActor);
 	
-	UFUNCTION(BlueprintCallable)
+	UFUNCTION(BlueprintPure)
 	FDamageEffectParams MakeDamageEffectParamsFromAbilityDefaults(AActor* TargetActor = nullptr) const;
 	
 protected:
