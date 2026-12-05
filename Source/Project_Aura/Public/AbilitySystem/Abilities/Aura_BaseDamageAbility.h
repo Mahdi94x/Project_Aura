@@ -15,8 +15,8 @@ class PROJECT_AURA_API UAura_BaseDamageAbility : public UAura_BaseAbility
 	
 public:
 	
-	UFUNCTION(BlueprintCallable)
-	void CauseDamage_Melee(AActor* TargetActor);
+	//UFUNCTION(BlueprintCallable)
+	//void CauseDamage_Melee(AActor* TargetActor);
 	
 	UFUNCTION(BlueprintPure)
 	FDamageEffectParams MakeDamageEffectParamsFromAbilityDefaults(AActor* TargetActor = nullptr) const;

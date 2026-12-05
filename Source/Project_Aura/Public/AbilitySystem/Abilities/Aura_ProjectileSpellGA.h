@@ -26,8 +26,5 @@ protected:
 	TSubclassOf<AAura_ProjectileActor> ProjectileClass;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Aura|ProjectileSpell")
-	int32 NumProjectiles = 5;
-	
-
-	
+	int32 MaxNumProjectiles = 5;
 };

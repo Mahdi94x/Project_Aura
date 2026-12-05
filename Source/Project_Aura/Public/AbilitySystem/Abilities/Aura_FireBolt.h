@@ -10,7 +10,16 @@ UCLASS()
 class PROJECT_AURA_API UAura_FireBolt : public UAura_ProjectileSpellGA
 {
 	GENERATED_BODY()
+	
 public:
 	virtual FString GetDescription(int32 Level) override;
 	virtual FString GetNextLevelDescription(int32 Level) override;
+	
+	UFUNCTION(BlueprintCallable)
+	void SpawnMultipleProjectiles(const FVector& ProjectileTargetLocation , const FGameplayTag& SocketTag, bool bOverridePitch, float PitchOverride, AActor* HomingTarget);
+	
+protected:
+	UPROPERTY(EditDefaultsOnly, Category="Aura|ProjectileSpell")
+	float ProjectileSpread = 90.f;
+	
 };

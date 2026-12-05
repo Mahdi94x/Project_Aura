@@ -2,6 +2,8 @@
 
 #include "AbilitySystem/Abilities/Aura_FireBolt.h"
 
+#include "Kismet/KismetSystemLibrary.h"
+
 FString UAura_FireBolt::GetDescription(int32 Level)
 {
 	const int32 ScaledDamage = Damage.GetValueAtLevel(Level);
@@ -58,7 +60,7 @@ FString UAura_FireBolt::GetDescription(int32 Level)
 			Level,
 			ManaCost,
 			Cooldown,
-			FMath::Min(Level, NumProjectiles),
+			FMath::Min(Level, MaxNumProjectiles),
 			ScaledDamage);
 }
 
@@ -91,6 +93,79 @@ FString UAura_FireBolt::GetNextLevelDescription(int32 Level)
 			Level,
 			ManaCost,
 			Cooldown,
-			FMath::Min(Level, NumProjectiles),
+			FMath::Min(Level, MaxNumProjectiles),
 			ScaledDamage);
+}
+
+void UAura_FireBolt::SpawnMultipleProjectiles(const FVector& ProjectileTargetLocation, const FGameplayTag& SocketTag, bool bOverridePitch, float PitchOverride, AActor* HomingTarget)
+{
+	const bool bIsServer = GetAvatarActorFromActorInfo()->HasAuthority();
+	if (!bIsServer) return;
+	
+	const FVector SocketLocation = ICombatInterface::Execute_GetCombatSocketLocation(
+		GetAvatarActorFromActorInfo(),
+		SocketTag);
+	
+	FRotator Rotation = (ProjectileTargetLocation - SocketLocation).Rotation();
+	if (bOverridePitch) Rotation.Pitch = PitchOverride;
+	
+	const FVector Forward = Rotation.Vector();
+	const FVector LeftOfSpread = Forward.RotateAngleAxis(-ProjectileSpread / 2.f, FVector::UpVector);
+	const FVector RightOfSpread = Forward.RotateAngleAxis(ProjectileSpread / 2.f, FVector::UpVector);
+	
+	//MaxNumProjectiles = FMath::Min(MaxNumProjectiles, GetAbilityLevel());
+	if (MaxNumProjectiles > 1)
+	{
+		/*Multiple Projectile*/
+		const float DeltaSpread  = ProjectileSpread / (MaxNumProjectiles - 1);
+		
+		for (int32 i = 0; i < MaxNumProjectiles; i++)
+		{
+			const FVector Direction = LeftOfSpread.RotateAngleAxis(DeltaSpread * i, FVector::UpVector); /*Unit-Vector*/
+			const FVector Start = SocketLocation + FVector(0.f,0.f,20.f);
+			UKismetSystemLibrary::DrawDebugArrow(
+				GetAvatarActorFromActorInfo(), 
+				Start, 
+				Start + Direction * 75.f, 
+				1, 
+				FLinearColor::Red, 
+				60.f, 
+				1
+		);
+		}
+	}
+	else
+	{
+		/*Single Projectile*/
+	}
+	
+	UKismetSystemLibrary::DrawDebugArrow(
+		GetAvatarActorFromActorInfo(), 
+		SocketLocation, 
+		SocketLocation + Forward * 100.f, 
+		1, 
+		FLinearColor::White, 
+		60.f, 
+		1
+		);
+	
+	UKismetSystemLibrary::DrawDebugArrow(
+		GetAvatarActorFromActorInfo(), 
+		SocketLocation, 
+		SocketLocation + LeftOfSpread * 100.f, 
+		1, 
+		FLinearColor::Green, 
+		60.f, 
+		1
+		);
+	
+	UKismetSystemLibrary::DrawDebugArrow(
+		GetAvatarActorFromActorInfo(), 
+		SocketLocation, 
+		SocketLocation + RightOfSpread * 100.f, 
+		1, 
+		FLinearColor::Green, 
+		60.f, 
+		1
+		);
 }

@@ -4,7 +4,7 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
 
-void UAura_BaseDamageAbility::CauseDamage_Melee(AActor* TargetActor)
+/*void UAura_BaseDamageAbility::CauseDamage_Melee(AActor* TargetActor)
 {
 	const FGameplayEffectSpecHandle DamageSpecHandle = MakeOutgoingGameplayEffectSpec(DamageEffectClass,1.f);
 
@@ -14,7 +14,7 @@ void UAura_BaseDamageAbility::CauseDamage_Melee(AActor* TargetActor)
 	GetAbilitySystemComponentFromActorInfo()->ApplyGameplayEffectSpecToTarget(
 			*DamageSpecHandle.Data.Get(),
 			UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(TargetActor));
-}
+}*/
 
 FDamageEffectParams UAura_BaseDamageAbility::MakeDamageEffectParamsFromAbilityDefaults(AActor* TargetActor) const
 {
