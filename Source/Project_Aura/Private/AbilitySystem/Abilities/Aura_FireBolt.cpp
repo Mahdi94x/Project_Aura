@@ -2,6 +2,8 @@
 
 #include "AbilitySystem/Abilities/Aura_FireBolt.h"
 
+#include "AbilitySystem/Aura_AbilitySystemLibrary.h"
+#include "Actor/Aura_ProjectileActor.h"
 #include "Kismet/KismetSystemLibrary.h"
 
 FString UAura_FireBolt::GetDescription(int32 Level)
@@ -103,25 +105,45 @@ void UAura_FireBolt::SpawnMultipleProjectiles(const FVector& ProjectileTargetLoc
 	if (!bIsServer) return;
 	
 	const FVector SocketLocation = ICombatInterface::Execute_GetCombatSocketLocation(
-		GetAvatarActorFromActorInfo(),
-		SocketTag);
+		GetAvatarActorFromActorInfo(), SocketTag);
 	
 	FRotator Rotation = (ProjectileTargetLocation - SocketLocation).Rotation();
 	if (bOverridePitch) Rotation.Pitch = PitchOverride;
-	
 	const FVector Forward = Rotation.Vector();
+	//MaxNumProjectiles = FMath::Min(MaxNumProjectiles, GetAbilityLevel());
+	
+	TArray<FRotator> ProjectilesRotations = UAura_AbilitySystemLibrary::EvenlySpacedRotators(Forward, FVector::UpVector, ProjectileSpread, MaxNumProjectiles);
+	
+	for (const FRotator& Rot : ProjectilesRotations)
+	{
+		FTransform SpawnTransform;
+		SpawnTransform.SetLocation(SocketLocation);
+		SpawnTransform.SetRotation(Rot.Quaternion());
+		
+		AAura_ProjectileActor* Projectile = GetWorld()->SpawnActorDeferred<AAura_ProjectileActor>
+		(ProjectileClass,
+		SpawnTransform,
+		GetOwningActorFromActorInfo(),
+		Cast<APawn>(GetOwningActorFromActorInfo()),
+		ESpawnActorCollisionHandlingMethod::AlwaysSpawn
+		);
+		
+		Projectile->DamageEffectParams = MakeDamageEffectParamsFromAbilityDefaults();
+		
+		Projectile->FinishSpawning(SpawnTransform);
+	}
+	
+	/*
 	const FVector LeftOfSpread = Forward.RotateAngleAxis(-ProjectileSpread / 2.f, FVector::UpVector);
 	const FVector RightOfSpread = Forward.RotateAngleAxis(ProjectileSpread / 2.f, FVector::UpVector);
-	
-	//MaxNumProjectiles = FMath::Min(MaxNumProjectiles, GetAbilityLevel());
 	if (MaxNumProjectiles > 1)
 	{
-		/*Multiple Projectile*/
+		/*Multiple Projectile
 		const float DeltaSpread  = ProjectileSpread / (MaxNumProjectiles - 1);
 		
 		for (int32 i = 0; i < MaxNumProjectiles; i++)
 		{
-			const FVector Direction = LeftOfSpread.RotateAngleAxis(DeltaSpread * i, FVector::UpVector); /*Unit-Vector*/
+			const FVector Direction = LeftOfSpread.RotateAngleAxis(DeltaSpread * i, FVector::UpVector);
 			const FVector Start = SocketLocation + FVector(0.f,0.f,20.f);
 			UKismetSystemLibrary::DrawDebugArrow(
 				GetAvatarActorFromActorInfo(), 
@@ -136,7 +158,7 @@ void UAura_FireBolt::SpawnMultipleProjectiles(const FVector& ProjectileTargetLoc
 	}
 	else
 	{
-		/*Single Projectile*/
+		/*Single Projectile
 	}
 	
 	UKismetSystemLibrary::DrawDebugArrow(
@@ -167,5 +189,5 @@ void UAura_FireBolt::SpawnMultipleProjectiles(const FVector& ProjectileTargetLoc
 		FLinearColor::Green, 
 		60.f, 
 		1
-		);
+		);*/
 }

@@ -33,6 +33,7 @@ void UAura_ProjectileSpellGA::SpawnProjectile(const FVector& ProjectileTargetLoc
 	{
 		Rotation.Pitch = PitchOverride;
 	}
+	
 	SpawnTransform.SetRotation(Rotation.Quaternion());
 		
 	AAura_ProjectileActor* Projectile = GetWorld()->SpawnActorDeferred<AAura_ProjectileActor>

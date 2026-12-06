@@ -369,4 +369,50 @@ FGameplayEffectContextHandle UAura_AbilitySystemLibrary::ApplyDamageEffect(
 	return EffectContextHandle;
 }
 
+TArray<FRotator> UAura_AbilitySystemLibrary::EvenlySpacedRotators(const FVector& Forward, const FVector& Axis,
+	float SpreadAngle, int32 NumRotators)
+{
+	TArray<FRotator> Rotators;
+	const FVector LeftOfSpread = Forward.RotateAngleAxis(-SpreadAngle / 2.f, Axis);
+	
+	if (NumRotators > 1)
+	{
+		const float DeltaSpread  = SpreadAngle / (NumRotators - 1);
+		for (int32 i = 0; i < NumRotators; i++)
+		{
+			const FVector Direction = LeftOfSpread.RotateAngleAxis(DeltaSpread * i, Axis);
+			Rotators.Add(Direction.Rotation());
+		}
+	}
+	else
+	{
+		Rotators.Add(Forward.Rotation());
+	}
+	
+	return Rotators;
+}
+
+TArray<FVector> UAura_AbilitySystemLibrary::EvenlySpacedVectors(const FVector& Forward, const FVector& Axis,
+	float SpreadAngle, int32 NumVectors)
+{
+	TArray<FVector> Vectors;
+	const FVector LeftOfSpread = Forward.RotateAngleAxis(-SpreadAngle / 2.f, Axis);
+	
+	if (NumVectors > 1)
+	{
+		const float DeltaSpread  = SpreadAngle / (NumVectors - 1);
+		for (int32 i = 0; i < NumVectors; i++)
+		{
+			const FVector Direction = LeftOfSpread.RotateAngleAxis(DeltaSpread * i, Axis);
+			Vectors.Add(Direction);
+		}
+	}
+	else
+	{
+		Vectors.Add(Forward);
+	}
+	
+	return Vectors;
+}
+
 
