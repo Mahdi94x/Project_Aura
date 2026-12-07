@@ -6,6 +6,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "NavigationPath.h"
 #include "NavigationSystem.h"
+#include "NiagaraFunctionLibrary.h"
 #include "AbilitySystem/Aura_AbilitySystemComponent.h"
 #include "Components/SplineComponent.h"
 #include "GameFramework/Character.h"
@@ -164,6 +165,7 @@ void AAura_PlayerController::AbilityInputTagReleased(FGameplayTag InputTag)
 				CachedDestination = !NavPath->PathPoints.IsEmpty() ? NavPath->PathPoints.Last() : ControlledPawn->GetActorLocation();
 				bAutoRunning = true;
 			}
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ClickNiagaraSystem, CachedDestination);
 		}
 		FollowTime = 0.f;
 		bTargeting = false;

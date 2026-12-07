@@ -22,4 +22,13 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category="Aura|ProjectileSpell")
 	float ProjectileSpread = 90.f;
 	
+	UPROPERTY(EditDefaultsOnly, Category="Aura|ProjectileSpell")
+	float HomingAccelerationMin = 1600.f;
+	
+	UPROPERTY(EditDefaultsOnly, Category="Aura|ProjectileSpell")
+	float HomingAccelerationMax = 3200.f;
+	
+	UPROPERTY(EditDefaultsOnly, Category="Aura|ProjectileSpell")
+	bool bLaunchHomingProjectiles = true;
+	
 };

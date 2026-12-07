@@ -7,6 +7,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Aura_PlayerController.generated.h"
 
+class UNiagaraSystem;
 class UAura_DamageTextComponent;
 class USplineComponent;
 class UAura_InputConfig;
@@ -76,6 +77,9 @@ private:
 	
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<USplineComponent> Spline;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Aura|Movement")
+	TObjectPtr<UNiagaraSystem> ClickNiagaraSystem;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Aura|Components")
 	TSubclassOf<UAura_DamageTextComponent> DamageTextComponentClass;

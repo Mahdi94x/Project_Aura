@@ -29,6 +29,9 @@ public:
 	
 	UPROPERTY(BlueprintReadWrite, meta = (ExposeOnSpawn = true), Category="Aura|ProjectileActor")
 	FDamageEffectParams DamageEffectParams;
+	
+	UPROPERTY()
+	TObjectPtr<USceneComponent> HomingTargetSceneComponent;
 
 protected:
 	virtual void BeginPlay() override;
