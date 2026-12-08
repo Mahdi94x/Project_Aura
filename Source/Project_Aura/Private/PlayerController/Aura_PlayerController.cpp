@@ -137,6 +137,7 @@ void AAura_PlayerController::AbilityInputTagPressed(FGameplayTag InputTag)
 		bTargeting = ThisFrameActor ? true : false; 
 		bAutoRunning = false; 
 	}
+	if (GetAuraAsc()) GetAuraAsc()->AbilityInputTagPressed(InputTag);
 }
 
 void AAura_PlayerController::AbilityInputTagReleased(FGameplayTag InputTag)

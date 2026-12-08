@@ -50,6 +50,32 @@ void UAura_AbilitySystemComponent::GiveCharacterPassiveAbilities(
     	}
 }
 
+void UAura_AbilitySystemComponent::AbilityInputTagPressed(const FGameplayTag& InputTag)
+{
+	if (!InputTag.IsValid()) return;
+ 
+	// Lock the ActivatableAbilities container until the for loop is done.
+	FScopedAbilityListLock ScopedAbilityListLock(*this);
+	
+	for (FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities())
+	{
+		if (AbilitySpec.GetDynamicSpecSourceTags().HasTagExact(InputTag) && AbilitySpec.IsActive())
+		{
+			AbilitySpecInputPressed(AbilitySpec);
+			
+			// NOTE: GetPrimaryInstance() is only valid on InstancedPerActor abilities.
+			if (UGameplayAbility* PrimaryInstance = AbilitySpec.GetPrimaryInstance())
+			{
+				InvokeReplicatedEvent(
+					EAbilityGenericReplicatedEvent::InputPressed, 
+					AbilitySpec.Handle, 
+					PrimaryInstance->GetCurrentActivationInfo().GetActivationPredictionKey()
+				);
+			}
+		}
+	}	
+}
+
 void UAura_AbilitySystemComponent::AbilityInputTagHeld(const FGameplayTag& InputTag)
 {
 	if (!InputTag.IsValid()) return;
@@ -69,11 +95,34 @@ void UAura_AbilitySystemComponent::AbilityInputTagHeld(const FGameplayTag& Input
 void UAura_AbilitySystemComponent::AbilityInputTagReleased(const FGameplayTag& InputTag)
 {
 	if (!InputTag.IsValid()) return;
-	for (auto& AbilitySpec : GetActivatableAbilities())
+ 
+	// Lock the ActivatableAbilities container until the for loop is done.
+	FScopedAbilityListLock ScopedAbilityListLock(*this);
+	
+	for (FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities())
 	{
-		if (AbilitySpec.GetDynamicSpecSourceTags().HasTagExact(InputTag))
+		if (AbilitySpec.GetDynamicSpecSourceTags().HasTagExact(InputTag) && AbilitySpec.IsActive())
 		{
 			AbilitySpecInputReleased(AbilitySpec);
+			
+			// NOTE: GetPrimaryInstance() is only valid on InstancedPerActor abilities.
+			if (UGameplayAbility* PrimaryInstance = AbilitySpec.GetPrimaryInstance())
+			{
+				InvokeReplicatedEvent(
+				EAbilityGenericReplicatedEvent::InputReleased, 
+				AbilitySpec.Handle, 
+				PrimaryInstance->GetCurrentActivationInfo().GetActivationPredictionKey()
+				);
+			}
+			// NOTE: In case the Instance Policy is InstancedPerExecution
+			/*TArray<UGameplayAbility*> AbilityInstances = AbilitySpec.GetAbilityInstances();
+			for (UGameplayAbility* AbilityInstance : AbilityInstances)
+			{
+				InvokeReplicatedEvent(
+					EAbilityGenericReplicatedEvent::InputReleased, 
+					AbilitySpec.Handle, 
+					AbilityInstance->GetCurrentActivationInfo().GetActivationPredictionKey());
+			}*/
 		}
 	}
 }
