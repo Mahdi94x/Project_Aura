@@ -429,6 +429,33 @@ void FAura_GameplayTags::InitializeNativeGameplayTags()
 		);
 	
 	/*
+	 *Player Tags
+	 */
+	GameplayTags.Player_Block_CursorTrace = 
+		TagsManager.AddNativeGameplayTag(
+			FName("Player.Block.CursorTrace"),
+			FString("Block tracing under the cursor")
+		);
+	
+	GameplayTags.Player_Block_InputHeld = 
+		TagsManager.AddNativeGameplayTag(
+			FName("Player.Block.InputHeld"),
+			FString("Block input held callback for input")
+		);
+	
+	GameplayTags.Player_Block_InputPressed = 
+		TagsManager.AddNativeGameplayTag(
+			FName("Player.Block.InputPressed"),
+			FString("Block input pressed callback for input")
+		);
+	
+	GameplayTags.Player_Block_InputReleased = 
+		TagsManager.AddNativeGameplayTag(
+			FName("Player.Block.InputReleased"),
+			FString("Block input released callback for input")
+		);
+	
+	/*
 	 *Mapping Damage Types to Resistances Tags
 	 */
 	GameplayTags.DamageToResistancesTagsMap.Add

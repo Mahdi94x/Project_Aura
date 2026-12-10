@@ -106,6 +106,12 @@ struct FAura_GameplayTags
 	FGameplayTag CombatSocket_LeftHand;
 	FGameplayTag CombatSocket_Tail;
 	
+	/*Player Tags*/
+	FGameplayTag Player_Block_CursorTrace;
+	FGameplayTag Player_Block_InputHeld;
+	FGameplayTag Player_Block_InputPressed;
+	FGameplayTag Player_Block_InputReleased;
+	
 	/*Damage TMaps*/
 	TMap<FGameplayTag, FGameplayTag> DamageToResistancesTagsMap;
 	TMap<FGameplayTag, FGameplayTag> DamageToDebuffTagsMap;

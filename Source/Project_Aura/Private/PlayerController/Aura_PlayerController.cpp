@@ -85,11 +85,14 @@ void AAura_PlayerController::SetupInputComponent()
 	AuraInputComponent->BindAction(AuraShiftAction, ETriggerEvent::Started, this, &ThisClass::ShiftPressed);
 	AuraInputComponent->BindAction(AuraShiftAction, ETriggerEvent::Completed, this, &ThisClass::ShiftReleased);
 	AuraInputComponent->BindAbilityActions(InputConfigDataAsset, this, &ThisClass::AbilityInputTagPressed, &ThisClass::AbilityInputTagReleased, &ThisClass::AbilityInputTagHeld);
-	
 }
 
 void AAura_PlayerController::AuraMove(const FInputActionValue& InputActionValue)
 {
+	if (GetAuraAsc() && GetAuraAsc()->HasMatchingGameplayTag(FAura_GameplayTags::Get().Player_Block_InputPressed))
+	{
+		return;
+	}
 	const FVector2D InputAxisVector = InputActionValue.Get<FVector2D>();
 	
 	const FRotator Rotation = GetControlRotation();
@@ -107,6 +110,14 @@ void AAura_PlayerController::AuraMove(const FInputActionValue& InputActionValue)
 
 void AAura_PlayerController::CursorTrace()
 {
+	if (GetAuraAsc() && GetAuraAsc()->HasMatchingGameplayTag(FAura_GameplayTags::Get().Player_Block_CursorTrace))
+	{
+		if (LastFrameActor) LastFrameActor->UnhighlightActor();
+		if (ThisFrameActor) ThisFrameActor->UnhighlightActor();
+		LastFrameActor = nullptr;
+		ThisFrameActor = nullptr;
+		return;
+	}
 	GetHitResultUnderCursor(ECC_Visibility, false, CursorHit);
 	if (!CursorHit.bBlockingHit) return;
 	
@@ -132,6 +143,10 @@ UAura_AbilitySystemComponent* AAura_PlayerController::GetAuraAsc()
 
 void AAura_PlayerController::AbilityInputTagPressed(FGameplayTag InputTag)
 {
+	if (GetAuraAsc() && GetAuraAsc()->HasMatchingGameplayTag(FAura_GameplayTags::Get().Player_Block_InputPressed))
+	{
+		return;
+	}
 	if (InputTag.MatchesTagExact(FAura_GameplayTags::Get().InputTag_LMB))
 	{
 		bTargeting = ThisFrameActor ? true : false; 
@@ -142,6 +157,10 @@ void AAura_PlayerController::AbilityInputTagPressed(FGameplayTag InputTag)
 
 void AAura_PlayerController::AbilityInputTagReleased(FGameplayTag InputTag)
 {
+	if (GetAuraAsc() && GetAuraAsc()->HasMatchingGameplayTag(FAura_GameplayTags::Get().Player_Block_InputReleased))
+	{
+		return;
+	}
 	if (!InputTag.MatchesTagExact(FAura_GameplayTags::Get().InputTag_LMB)) 
 	{
 		if (GetAuraAsc()) GetAuraAsc()->AbilityInputTagReleased(InputTag);
@@ -166,7 +185,11 @@ void AAura_PlayerController::AbilityInputTagReleased(FGameplayTag InputTag)
 				CachedDestination = !NavPath->PathPoints.IsEmpty() ? NavPath->PathPoints.Last() : ControlledPawn->GetActorLocation();
 				bAutoRunning = true;
 			}
-			UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ClickNiagaraSystem, CachedDestination);
+			
+			if (GetAuraAsc() && !GetAuraAsc()->HasMatchingGameplayTag(FAura_GameplayTags::Get().Player_Block_InputPressed))
+			{
+				UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ClickNiagaraSystem, CachedDestination);
+			}
 		}
 		FollowTime = 0.f;
 		bTargeting = false;
@@ -175,6 +198,10 @@ void AAura_PlayerController::AbilityInputTagReleased(FGameplayTag InputTag)
 
 void AAura_PlayerController::AbilityInputTagHeld(FGameplayTag InputTag)
 {
+	if (GetAuraAsc() && GetAuraAsc()->HasMatchingGameplayTag(FAura_GameplayTags::Get().Player_Block_InputHeld))
+	{
+		return;
+	}
 	if (!InputTag.MatchesTagExact(FAura_GameplayTags::Get().InputTag_LMB)) 
 	{
 		if (GetAuraAsc()) GetAuraAsc()->AbilityInputTagHeld(InputTag);
