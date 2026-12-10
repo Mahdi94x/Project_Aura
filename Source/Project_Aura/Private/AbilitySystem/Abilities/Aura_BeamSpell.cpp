@@ -2,6 +2,8 @@
 
 #include "AbilitySystem/Abilities/Aura_BeamSpell.h"
 
+#include "GameFramework/Character.h"
+
 void UAura_BeamSpell::StoreMouseDataInfo(const FHitResult& HitResult)
 {
 	if (HitResult.bBlockingHit)
@@ -15,10 +17,11 @@ void UAura_BeamSpell::StoreMouseDataInfo(const FHitResult& HitResult)
 	}
 }
 
-void UAura_BeamSpell::StoreOwnerPlayerController()
+void UAura_BeamSpell::StoreOwnerVariables()
 {
 	if (CurrentActorInfo)
 	{
 		OwnerPlayerController = CurrentActorInfo->PlayerController.Get();
+		OwnerCharacter = Cast<ACharacter>(CurrentActorInfo->AvatarActor.Get());
 	}
 }

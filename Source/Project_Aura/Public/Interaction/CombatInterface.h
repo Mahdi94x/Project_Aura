@@ -87,6 +87,6 @@ public:
 	virtual FOnAscRegisteredSignature GetOnAscRegisteredDelegate() = 0;
 	virtual FOnCharacterDeathSignature& GetOnCharacterDeathDelegate() = 0;
 	
-	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent)
 	void SetInShockLoop(bool bInLoop);
 };
