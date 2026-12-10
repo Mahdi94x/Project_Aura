@@ -147,6 +147,7 @@ void AAura_PlayerController::AbilityInputTagPressed(FGameplayTag InputTag)
 	{
 		return;
 	}
+	
 	if (InputTag.MatchesTagExact(FAura_GameplayTags::Get().InputTag_LMB))
 	{
 		bTargeting = ThisFrameActor ? true : false; 
@@ -202,6 +203,7 @@ void AAura_PlayerController::AbilityInputTagHeld(FGameplayTag InputTag)
 	{
 		return;
 	}
+	
 	if (!InputTag.MatchesTagExact(FAura_GameplayTags::Get().InputTag_LMB)) 
 	{
 		if (GetAuraAsc()) GetAuraAsc()->AbilityInputTagHeld(InputTag);
