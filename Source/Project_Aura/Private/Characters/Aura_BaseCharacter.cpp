@@ -139,6 +139,11 @@ FOnCharacterDeathSignature& AAura_BaseCharacter::GetOnCharacterDeathDelegate()
 	return this->OnCharacterDeathDelegate;
 }
 
+USkeletalMeshComponent* AAura_BaseCharacter::GetWeapon_Implementation()
+{
+	return this->Weapon;
+}
+
 void AAura_BaseCharacter::Dissolve()
 {
 	if (IsValid(DissolveMatInst))

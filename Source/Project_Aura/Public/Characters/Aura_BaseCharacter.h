@@ -40,6 +40,7 @@ public:
 	virtual ECharacterClass GetCharacterClass_Implementation() override;
 	virtual FOnAscRegisteredSignature GetOnAscRegisteredDelegate() override;
 	FORCEINLINE virtual FOnCharacterDeathSignature& GetOnCharacterDeathDelegate() override;
+	virtual USkeletalMeshComponent* GetWeapon_Implementation() override;
 	/* ~End ICombatInterface*/
 	
 	UFUNCTION(netmulticast, Reliable)

@@ -46,14 +46,17 @@ class PROJECT_AURA_API ICombatInterface
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
 
+	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent)
+	void SetInShockLoop(bool bInLoop);
+	
+	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent)
+	void UpdateFacingWarpTarget(const FVector& TargetLocation);
+	
 	UFUNCTION(BlueprintNativeEvent)
 	int32 GetCharacterLevel();
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	FVector GetCombatSocketLocation(const FGameplayTag& SocketTag);
-	
-	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent)
-	void UpdateFacingWarpTarget(const FVector& TargetLocation);
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	UAnimMontage* GetHitReactMontage();
@@ -84,9 +87,9 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
 	ECharacterClass GetCharacterClass();
 	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	USkeletalMeshComponent* GetWeapon();
+	
 	virtual FOnAscRegisteredSignature GetOnAscRegisteredDelegate() = 0;
 	virtual FOnCharacterDeathSignature& GetOnCharacterDeathDelegate() = 0;
-	
-	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent)
-	void SetInShockLoop(bool bInLoop);
 };
