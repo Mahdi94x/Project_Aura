@@ -1,6 +1,8 @@
 // Project by Mahdi94x based on Stephen Ulibarri's create a multiplayer RPG with Unreal Engine's Gameplay Ability System (GAS) Course.
 
 #include "AbilitySystem/Abilities/Aura_BeamSpell.h"
+
+#include "AbilitySystem/Aura_AbilitySystemLibrary.h"
 #include "GameFramework/Character.h"
 #include "Kismet/KismetSystemLibrary.h"
 
@@ -57,4 +59,29 @@ void UAura_BeamSpell::TraceFirstTarget(const FVector& BeamTargetLocation)
 			}
 		}
 	}
+}
+
+void UAura_BeamSpell::StoreAdditionalTargets(TArray<AActor*>& OutAdditionalTargets)
+{
+	TArray<AActor*> ActorsToIgnore;
+	ActorsToIgnore.Add(GetAvatarActorFromActorInfo());
+	ActorsToIgnore.Add(MouseHitActor);
+	
+	TArray<AActor*> OverlappingActors;
+	UAura_AbilitySystemLibrary::GetLivePlayersWithinRadius(
+		GetAvatarActorFromActorInfo(),
+		OverlappingActors,
+		ActorsToIgnore,
+		850.f,
+		MouseHitActor->GetActorLocation()
+	);
+	
+	//int32 NumAdditionalTarget = FMath::Min(GetAbilityLevel(), MaxNumShockTargets);
+	int32 NumAdditionalTargets = 5;
+	
+	UAura_AbilitySystemLibrary::GetClosestTargets(
+		NumAdditionalTargets,
+		OverlappingActors, 
+		OutAdditionalTargets, 
+		MouseHitLocation);
 }

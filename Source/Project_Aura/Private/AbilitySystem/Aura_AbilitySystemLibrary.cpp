@@ -333,6 +333,40 @@ void UAura_AbilitySystemLibrary::GetLivePlayersWithinRadius(const UObject* World
 	}
 }
 
+void UAura_AbilitySystemLibrary::GetClosestTargets(int32 MaxTargets, const TArray<AActor*>& Actors,
+	TArray<AActor*>& OutClosestTargets, const FVector& Origin)
+{
+	if (Actors.Num() <= MaxTargets)
+	{
+		OutClosestTargets = Actors;
+		return;
+	}
+	
+	TArray<AActor*> ActorToCheck = Actors;
+	int32 NumTargetsFound = 0;
+	
+	while (NumTargetsFound < MaxTargets)
+	{
+		if (ActorToCheck.Num() == 0.f) break;
+		
+		double ClosestDistance = TNumericLimits<double>::Max();
+		AActor* ClosestActor;
+		
+		for (AActor* PotentialActor : ActorToCheck)
+		{
+			const double Distance = (PotentialActor->GetActorLocation() - Origin).Length();
+			if (Distance < ClosestDistance)
+			{
+				ClosestDistance = Distance;
+				ClosestActor = PotentialActor;
+			}
+		}
+		OutClosestTargets.AddUnique(ClosestActor);
+		ActorToCheck.Remove(ClosestActor);
+		++NumTargetsFound;
+	}
+}
+
 bool UAura_AbilitySystemLibrary::IsNotFriend(AActor* FirstActor, AActor* SecondActor)
 {
 	const bool bBothArePlayer = FirstActor->ActorHasTag(FName("Player")) && SecondActor->ActorHasTag(FName("Player"));
