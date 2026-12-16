@@ -24,7 +24,4 @@ protected:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Aura|ProjectileSpell")
 	TSubclassOf<AAura_ProjectileActor> ProjectileClass;
-	
-	UPROPERTY(EditDefaultsOnly, Category = "Aura|ProjectileSpell")
-	int32 MaxNumProjectiles = 5;
 };

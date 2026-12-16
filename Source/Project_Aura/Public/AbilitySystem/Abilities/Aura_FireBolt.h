@@ -19,6 +19,10 @@ public:
 	void SpawnMultipleProjectiles(const FVector& ProjectileTargetLocation , const FGameplayTag& SocketTag, bool bOverridePitch, float PitchOverride, AActor* HomingTarget);
 	
 protected:
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Aura|ProjectileSpell")
+	int32 MaxNumProjectiles = 5;
+	
 	UPROPERTY(EditDefaultsOnly, Category="Aura|ProjectileSpell")
 	float ProjectileSpread = 90.f;
 	

@@ -305,9 +305,11 @@ void UAura_AbilitySystemLibrary::SetKnockbackForce(FGameplayEffectContextHandle&
 	}
 }
 
-void UAura_AbilitySystemLibrary::GetLivePlayersWithinRadius(const UObject* WorldContextObject,
-                                                            TArray<AActor*>& OutOverlappingActors, const TArray<AActor*>& ActorsToIgnore, float Radius,
-                                                            const FVector& SphereOrigin)
+void UAura_AbilitySystemLibrary::GetLivePlayersWithinRadius(
+		const UObject* WorldContextObject,
+	    TArray<AActor*>& OutOverlappingActors, 
+	    const TArray<AActor*>& ActorsToIgnore, float Radius,
+	    const FVector& SphereOrigin)
 {
 	FCollisionQueryParams SphereParams;
 	SphereParams.AddIgnoredActors(ActorsToIgnore);
