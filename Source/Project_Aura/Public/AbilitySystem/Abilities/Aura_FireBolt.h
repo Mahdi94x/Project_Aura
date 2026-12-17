@@ -16,7 +16,7 @@ public:
 	virtual FString GetNextLevelDescription(int32 Level) override;
 	
 	UFUNCTION(BlueprintCallable)
-	void SpawnMultipleProjectiles(const FVector& ProjectileTargetLocation , const FGameplayTag& SocketTag, bool bOverridePitch, float PitchOverride, AActor* HomingTarget);
+	void SpawnMultipleProjectiles(const FVector& ProjectileTargetLocation , const FGameplayTag& SocketTag, AActor* HomingTarget, bool bOverridePitch = false, float PitchOverride = 0);
 	
 protected:
 	

@@ -16,6 +16,11 @@
 			UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(TargetActor));
 }*/
 
+float UAura_BaseDamageAbility::GetDamageAtLevel() const
+{
+	return Damage.GetValueAtLevel(GetAbilityLevel());
+}
+
 FDamageEffectParams UAura_BaseDamageAbility::MakeDamageEffectParamsFromAbilityDefaults(AActor* TargetActor) const
 {
 	FDamageEffectParams Params;

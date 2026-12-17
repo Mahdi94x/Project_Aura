@@ -100,7 +100,7 @@ FString UAura_FireBolt::GetNextLevelDescription(int32 Level)
 			ScaledDamage);
 }
 
-void UAura_FireBolt::SpawnMultipleProjectiles(const FVector& ProjectileTargetLocation, const FGameplayTag& SocketTag, bool bOverridePitch, float PitchOverride, AActor* HomingTarget)
+void UAura_FireBolt::SpawnMultipleProjectiles(const FVector& ProjectileTargetLocation, const FGameplayTag& SocketTag, AActor* HomingTarget, bool bOverridePitch, float PitchOverride)
 {
 	const bool bIsServer = GetAvatarActorFromActorInfo()->HasAuthority();
 	if (!bIsServer) return;
