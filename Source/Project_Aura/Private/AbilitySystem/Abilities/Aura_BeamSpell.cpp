@@ -59,6 +59,15 @@ void UAura_BeamSpell::TraceFirstTarget(const FVector& BeamTargetLocation)
 			}
 		}
 	}
+	
+	if (const TScriptInterface<ICombatInterface> CombatInterface = MouseHitActor)
+	{
+		if (!CombatInterface->GetOnCharacterDeathDelegate().IsAlreadyBound(this, &UAura_BeamSpell::PrimaryTargetDied))
+		{
+			CombatInterface->GetOnCharacterDeathDelegate().AddDynamic(this, &UAura_BeamSpell::PrimaryTargetDied);
+		}
+		
+	}
 }
 
 void UAura_BeamSpell::StoreAdditionalTargets(TArray<AActor*>& OutAdditionalTargets)
@@ -83,4 +92,15 @@ void UAura_BeamSpell::StoreAdditionalTargets(TArray<AActor*>& OutAdditionalTarge
 		OverlappingActors, 
 		OutAdditionalTargets, 
 		MouseHitActor->GetActorLocation());
+	
+	for (AActor* Target : OutAdditionalTargets)
+	{
+		if (const TScriptInterface<ICombatInterface> CombatInterface = Target)
+		{
+			if (!CombatInterface->GetOnCharacterDeathDelegate().IsAlreadyBound(this, &UAura_BeamSpell::AdditionalTargetDied))
+			{
+				CombatInterface->GetOnCharacterDeathDelegate().AddDynamic(this, &UAura_BeamSpell::AdditionalTargetDied);
+			}
+		}
+	}
 }

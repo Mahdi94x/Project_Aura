@@ -79,6 +79,7 @@ void AAura_BaseCharacter::MulticastHandleDeath_Implementation(const FVector& Dea
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Dissolve();
 	bDead = true;
+	BurnDebuffComponent->Deactivate();
 	OnCharacterDeathDelegate.Broadcast(this);
 }
 
