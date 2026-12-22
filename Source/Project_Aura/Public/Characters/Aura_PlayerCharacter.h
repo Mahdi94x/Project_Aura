@@ -39,6 +39,8 @@ public:
 	virtual int32 GetCharacterSpellPoints_Implementation() const override;
 	// ~ End IPlayer Interface
 	
+	virtual void StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount) override;
+	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "LevelUp")
 	TObjectPtr<UNiagaraComponent> LevelUpNiagaraComponent;
 	

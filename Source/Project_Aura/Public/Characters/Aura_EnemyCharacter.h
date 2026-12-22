@@ -36,6 +36,8 @@ public:
 	virtual void Die(const FVector& DeathImpulse) override;
 	// ~ End ICombat Interface
 	
+	virtual void StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount) override;
+	
 	UPROPERTY(BlueprintAssignable, Category="Aura|Attributes")
 	FOnAttributeChangedSignature OnHealthChanged;
 	
@@ -44,9 +46,6 @@ public:
 	
 	UPROPERTY(BlueprintReadOnly, Category = "Aura|Combat")
 	bool bHitReacting = false;
-	
-	UPROPERTY(BlueprintReadOnly, EditAnywhere ,Category = "Aura|Combat")
-	float BaseWalkSpeed = 250.f;
 	
 	UPROPERTY(BlueprintReadWrite, Category = "Aura|Combat")
 	TObjectPtr<AActor> CombatTarget;

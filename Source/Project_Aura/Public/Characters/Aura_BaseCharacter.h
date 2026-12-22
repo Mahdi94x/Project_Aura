@@ -24,6 +24,7 @@ class PROJECT_AURA_API AAura_BaseCharacter : public ACharacter, public IAbilityS
 public:
 	AAura_BaseCharacter();
 	virtual void BeginPlay() override;
+	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 	
 	/* ~Begin ICombatInterface*/
 	virtual int32 GetCharacterLevel_Implementation() override;
@@ -62,8 +63,17 @@ public:
 	TObjectPtr<UMaterialInstance> WeaponDissolveMatInst;
 	/* ~End Dissolve Effect*/
 	
+	virtual void StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
+	
+	
 	UPROPERTY(EditAnywhere, Category="Aura|Combat")
 	TArray<FTaggedMontage> AttackMontages;
+	
+	UPROPERTY(Replicated, BlueprintReadOnly)
+	bool bIsStunned = false;
+	
+	UPROPERTY(BlueprintReadOnly, EditAnywhere ,Category = "Aura|Combat")
+	float BaseWalkSpeed = 600.f;
 	
 	FOnAscRegisteredSignature OnAscRegisteredDelegate;
 	FOnCharacterDeathSignature OnCharacterDeathDelegate;

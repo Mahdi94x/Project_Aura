@@ -34,6 +34,8 @@ AAura_EnemyCharacter::AAura_EnemyCharacter()
 	
 	GetCharacterMovement()->bOrientRotationToMovement = true;
 	GetCharacterMovement()->RotationRate = FRotator(0.f, 360.f, 0.f);
+	
+	BaseWalkSpeed = 250.f;
 }
 
 void AAura_EnemyCharacter::HighlightActor()
@@ -79,6 +81,11 @@ void AAura_EnemyCharacter::Die(const FVector& DeathImpulse)
 		AuraAIController->GetBlackboardComponent()->SetValueAsBool(FName("Dead"), true);
 	}
 	Super::Die(DeathImpulse);
+}
+
+void AAura_EnemyCharacter::StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
+{
+	Super::StunTagChanged(CallbackTag, NewCount);
 }
 
 void AAura_EnemyCharacter::BeginPlay()
@@ -136,6 +143,10 @@ void AAura_EnemyCharacter::InitializeAbilityActorInfo()
 {
 	AbilitySystemComponent->InitAbilityActorInfo(this,this);
 	Cast<UAura_AbilitySystemComponent>(AbilitySystemComponent)->AbilityActorInfoSet();
+	
+	AbilitySystemComponent->RegisterGameplayTagEvent(FAura_GameplayTags::Get().Debuff_Stun, EGameplayTagEventType::NewOrRemoved)
+	.AddUObject(this, &AAura_EnemyCharacter::StunTagChanged);
+	
 	if (HasAuthority())
 	{
 		InitializeDefaultAttributes();

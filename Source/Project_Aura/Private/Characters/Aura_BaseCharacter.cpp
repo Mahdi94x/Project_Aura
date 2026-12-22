@@ -6,7 +6,9 @@
 #include "AbilitySystem/Aura_AbilitySystemComponent.h"
 #include "AbilitySystem/Debuff/Debuff_NiagaraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Net/UnrealNetwork.h"
 #include "Project_Aura/Project_Aura.h"
 
 AAura_BaseCharacter::AAura_BaseCharacter()
@@ -162,6 +164,12 @@ void AAura_BaseCharacter::Dissolve()
 	}
 }
 
+void AAura_BaseCharacter::StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
+{
+	bIsStunned = NewCount > 0;
+	GetCharacterMovement()->MaxWalkSpeed = bIsStunned ? 0.f : BaseWalkSpeed;
+}
+
 void AAura_BaseCharacter::InitializeAbilityActorInfo()
 {
 	
@@ -207,6 +215,12 @@ UAttributeSet* AAura_BaseCharacter::GetAttributeSet() const
 void AAura_BaseCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+}
+
+void AAura_BaseCharacter::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AAura_BaseCharacter, bIsStunned);
 }
 
 

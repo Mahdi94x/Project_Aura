@@ -2,6 +2,7 @@
 
 #include "Characters/Aura_PlayerCharacter.h"
 #include "AbilitySystemComponent.h"
+#include "Aura_GameplayTags.h"
 #include "NiagaraComponent.h"
 #include "AbilitySystem/Aura_AbilitySystemComponent.h"
 #include "AbilitySystem/Data/LevelUpInfo.h"
@@ -70,6 +71,9 @@ void AAura_PlayerCharacter::InitializeAbilityActorInfo()
 	AbilitySystemComponent = AuraPlayerState->GetAbilitySystemComponent();
 	AttributeSet = AuraPlayerState->GetAttributeSet();
 	OnAscRegisteredDelegate.Broadcast(AbilitySystemComponent);
+	
+	AbilitySystemComponent->RegisterGameplayTagEvent(FAura_GameplayTags::Get().Debuff_Stun, EGameplayTagEventType::NewOrRemoved)
+	.AddUObject(this, &AAura_PlayerCharacter::StunTagChanged);
 	
 	if (AAura_PlayerController* AuraPlayerController = Cast<AAura_PlayerController>(GetController()))
 	{
@@ -177,6 +181,11 @@ int32 AAura_PlayerCharacter::GetCharacterSpellPoints_Implementation() const
 	const AAura_PlayerState* AuraPlayerState = GetPlayerState<AAura_PlayerState>(); 
 	check(AuraPlayerState);
 	return AuraPlayerState->GetSpellPoints();
+}
+
+void AAura_PlayerCharacter::StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
+{
+	Super::StunTagChanged(CallbackTag, NewCount);
 }
 
 void AAura_PlayerCharacter::AddToXP_Implementation(int32 InXP)
