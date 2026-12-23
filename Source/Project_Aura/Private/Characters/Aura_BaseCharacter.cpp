@@ -170,6 +170,11 @@ void AAura_BaseCharacter::StunTagChanged(const FGameplayTag CallbackTag, int32 N
 	GetCharacterMovement()->MaxWalkSpeed = bIsStunned ? 0.f : BaseWalkSpeed;
 }
 
+void AAura_BaseCharacter::OnRep_Stunned()
+{
+	
+}
+
 void AAura_BaseCharacter::InitializeAbilityActorInfo()
 {
 	

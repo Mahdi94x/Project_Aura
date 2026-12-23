@@ -188,6 +188,23 @@ void AAura_PlayerCharacter::StunTagChanged(const FGameplayTag CallbackTag, int32
 	Super::StunTagChanged(CallbackTag, NewCount);
 }
 
+void AAura_PlayerCharacter::OnRep_Stunned()
+{
+	if (UAura_AbilitySystemComponent* AuraAsc = Cast<UAura_AbilitySystemComponent>(AbilitySystemComponent))
+	{
+		const FAura_GameplayTags& GameplayTags = FAura_GameplayTags::Get();
+		FGameplayTagContainer BlockedTags;
+		
+		BlockedTags.AddTag(GameplayTags.Player_Block_CursorTrace);
+		BlockedTags.AddTag(GameplayTags.Player_Block_InputHeld);
+		BlockedTags.AddTag(GameplayTags.Player_Block_InputPressed);
+		BlockedTags.AddTag(GameplayTags.Player_Block_InputReleased);
+		
+		if (bIsStunned) AuraAsc->AddLooseGameplayTags(BlockedTags);
+		else AuraAsc->RemoveLooseGameplayTags(BlockedTags);
+	}
+}
+
 void AAura_PlayerCharacter::AddToXP_Implementation(int32 InXP)
 {
 	AAura_PlayerState* AuraPlayerState = GetPlayerState<AAura_PlayerState>(); 

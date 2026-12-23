@@ -251,11 +251,19 @@ void UAura_AttributeSet::Debuff(const FEffectProperties& Props)
 	/*
 	 *Granting the Debuff Tag for future implementation
 	 */
-	//DebuffEffect->InheritableOwnedTagsContainer.AddTag(GameplayTags.DamageToDebuffTagsMap[DamageType]);
+	//DebuffEffect->InheritableOwnedTagsContainer.AddTag(GameplayTags.DamageToDebuffTagsMap[DamageType]); => Deprecated
 	FInheritedTagContainer GrantedTags;
-	GrantedTags.AddTag(GameplayTags.DamageToDebuffTagsMap[DamageType]);
-	
-	UTargetTagsGameplayEffectComponent& TargetTagsComponent =DebuffEffect->FindOrAddComponent<UTargetTagsGameplayEffectComponent>();
+	const FGameplayTag DebuffTag = GameplayTags.DamageToDebuffTagsMap[DamageType];
+	GrantedTags.AddTag(DebuffTag);
+	if (DebuffTag.MatchesTagExact(GameplayTags.Debuff_Stun))
+	{
+		GrantedTags.AddTag(GameplayTags.Player_Block_CursorTrace);
+		GrantedTags.AddTag(GameplayTags.Player_Block_InputHeld);
+		GrantedTags.AddTag(GameplayTags.Player_Block_InputPressed);
+		GrantedTags.AddTag(GameplayTags.Player_Block_InputReleased);
+	}
+	UTargetTagsGameplayEffectComponent& TargetTagsComponent = 
+		DebuffEffect->FindOrAddComponent<UTargetTagsGameplayEffectComponent>();
 	TargetTagsComponent.SetAndApplyTargetTagChanges(GrantedTags);
 	
 	PRAGMA_DISABLE_DEPRECATION_WARNINGS

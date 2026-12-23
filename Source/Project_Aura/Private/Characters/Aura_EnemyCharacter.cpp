@@ -86,6 +86,12 @@ void AAura_EnemyCharacter::Die(const FVector& DeathImpulse)
 void AAura_EnemyCharacter::StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
 {
 	Super::StunTagChanged(CallbackTag, NewCount);
+	
+	if (AuraAIController && AuraAIController->GetBlackboardComponent())
+	{
+		AuraAIController->GetBlackboardComponent()->SetValueAsBool(FName("Stunned"), bIsStunned);
+	}
+	
 }
 
 void AAura_EnemyCharacter::BeginPlay()
