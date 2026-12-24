@@ -39,7 +39,7 @@ public:
 	virtual int32 GetMinionCount_Implementation() override;
 	virtual void UpdateMinionCount_Implementation(int32 Amount) override;
 	virtual ECharacterClass GetCharacterClass_Implementation() override;
-	virtual FOnAscRegisteredSignature GetOnAscRegisteredDelegate() override;
+	virtual FOnAscRegisteredSignature& GetOnAscRegisteredDelegate() override;
 	FORCEINLINE virtual FOnCharacterDeathSignature& GetOnCharacterDeathDelegate() override;
 	virtual USkeletalMeshComponent* GetWeapon_Implementation() override;
 	/* ~End ICombatInterface*/
@@ -47,23 +47,27 @@ public:
 	UFUNCTION(netmulticast, Reliable)
 	virtual void MulticastHandleDeath(const FVector& DeathImpulse);
 	
-	/* ~Begin Dissolve Effect*/
+	void Dissolve();
+	
+	virtual void StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
+	
 	UFUNCTION(BlueprintImplementableEvent)
 	void StartDissolveTimeline(UMaterialInstanceDynamic* DynamicMatInst);
 	
 	UFUNCTION(BlueprintImplementableEvent)
 	void StartWeaponDissolveTimeline(UMaterialInstanceDynamic* WeaponDynamicMatInst);
 	
-	void Dissolve();
+	UFUNCTION()
+	virtual void OnRep_Stunned();
+	
+	UFUNCTION()
+	virtual void OnRep_Burned();
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Aura|DissolveEffect")
 	TObjectPtr<UMaterialInstance> DissolveMatInst;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Aura|DissolveEffect")
 	TObjectPtr<UMaterialInstance> WeaponDissolveMatInst;
-	/* ~End Dissolve Effect*/
-	
-	virtual void StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
 	
 	UPROPERTY(EditAnywhere, Category="Aura|Combat")
 	TArray<FTaggedMontage> AttackMontages;
@@ -71,8 +75,8 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Stunned, BlueprintReadOnly)
 	bool bIsStunned = false;
 	
-	UFUNCTION()
-	virtual void OnRep_Stunned();
+	UPROPERTY(ReplicatedUsing = OnRep_Burned, BlueprintReadOnly)
+	bool bIsBurned = false;
 	
 	UPROPERTY(BlueprintReadOnly, EditAnywhere ,Category = "Aura|Combat")
 	float BaseWalkSpeed = 600.f;
@@ -81,6 +85,7 @@ public:
 	FOnCharacterDeathSignature OnCharacterDeathDelegate;
 	
 protected:
+	
 	virtual void InitializeAbilityActorInfo();
 	void ApplyEffectToSelf(TSubclassOf<UGameplayEffect> GameplayEffectClass, float Level) const;
 	virtual void InitializeDefaultAttributes() const;
@@ -122,6 +127,9 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Aura|Combat")
 	TObjectPtr<UDebuff_NiagaraComponent> BurnDebuffComponent;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Aura|Combat")
+	TObjectPtr<UDebuff_NiagaraComponent> StunDebuffComponent;
 
 public: /*Setters and Getters*/
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;

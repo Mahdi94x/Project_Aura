@@ -19,6 +19,10 @@ AAura_BaseCharacter::AAura_BaseCharacter()
 	BurnDebuffComponent->SetupAttachment(GetRootComponent());
 	BurnDebuffComponent->DebuffTag = FAura_GameplayTags::Get().Debuff_Burn;
 	
+	StunDebuffComponent = CreateDefaultSubobject<UDebuff_NiagaraComponent>("StunDebuffComponent");
+	StunDebuffComponent->SetupAttachment(GetRootComponent());
+	StunDebuffComponent->DebuffTag = FAura_GameplayTags::Get().Debuff_Stun;
+	
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 	GetCapsuleComponent()->SetGenerateOverlapEvents(false);
 	
@@ -82,6 +86,7 @@ void AAura_BaseCharacter::MulticastHandleDeath_Implementation(const FVector& Dea
 	Dissolve();
 	bDead = true;
 	BurnDebuffComponent->Deactivate();
+	StunDebuffComponent->Deactivate();
 	OnCharacterDeathDelegate.Broadcast(this);
 }
 
@@ -132,7 +137,7 @@ ECharacterClass AAura_BaseCharacter::GetCharacterClass_Implementation()
 	return this->CharacterClass;
 }
 
-FOnAscRegisteredSignature AAura_BaseCharacter::GetOnAscRegisteredDelegate()
+FOnAscRegisteredSignature& AAura_BaseCharacter::GetOnAscRegisteredDelegate()
 {
 	return this->OnAscRegisteredDelegate;
 }
@@ -171,6 +176,11 @@ void AAura_BaseCharacter::StunTagChanged(const FGameplayTag CallbackTag, int32 N
 }
 
 void AAura_BaseCharacter::OnRep_Stunned()
+{
+	
+}
+
+void AAura_BaseCharacter::OnRep_Burned()
 {
 	
 }
@@ -226,6 +236,7 @@ void AAura_BaseCharacter::GetLifetimeReplicatedProps(TArray<class FLifetimePrope
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AAura_BaseCharacter, bIsStunned);
+	DOREPLIFETIME(AAura_BaseCharacter, bIsBurned);
 }
 
 

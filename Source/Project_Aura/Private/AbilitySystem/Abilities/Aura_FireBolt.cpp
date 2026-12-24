@@ -112,8 +112,10 @@ void UAura_FireBolt::SpawnMultipleProjectiles(const FVector& ProjectileTargetLoc
 	if (bOverridePitch) Rotation.Pitch = PitchOverride;
 	
 	const FVector Forward = Rotation.Vector();
-	MaxNumProjectiles = FMath::Min(MaxNumProjectiles, GetAbilityLevel());
-	TArray<FRotator> ProjectilesRotations = UAura_AbilitySystemLibrary::EvenlySpacedRotators(Forward, FVector::UpVector, ProjectileSpread, MaxNumProjectiles);
+	const int32 NumProjectiles = FMath::Min(MaxNumProjectiles, GetAbilityLevel());
+	
+	TArray<FRotator> ProjectilesRotations = UAura_AbilitySystemLibrary::EvenlySpacedRotators
+		(Forward, FVector::UpVector, ProjectileSpread, NumProjectiles);
 	
 	for (const FRotator& Rot : ProjectilesRotations)
 	{

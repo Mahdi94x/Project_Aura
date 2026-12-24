@@ -90,6 +90,6 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
 	USkeletalMeshComponent* GetWeapon();
 	
-	virtual FOnAscRegisteredSignature GetOnAscRegisteredDelegate() = 0;
+	virtual FOnAscRegisteredSignature& GetOnAscRegisteredDelegate() = 0;
 	virtual FOnCharacterDeathSignature& GetOnCharacterDeathDelegate() = 0;
 };

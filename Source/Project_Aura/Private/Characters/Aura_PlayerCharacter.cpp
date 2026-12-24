@@ -6,6 +6,7 @@
 #include "NiagaraComponent.h"
 #include "AbilitySystem/Aura_AbilitySystemComponent.h"
 #include "AbilitySystem/Data/LevelUpInfo.h"
+#include "AbilitySystem/Debuff/Debuff_NiagaraComponent.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -200,8 +201,29 @@ void AAura_PlayerCharacter::OnRep_Stunned()
 		BlockedTags.AddTag(GameplayTags.Player_Block_InputPressed);
 		BlockedTags.AddTag(GameplayTags.Player_Block_InputReleased);
 		
-		if (bIsStunned) AuraAsc->AddLooseGameplayTags(BlockedTags);
-		else AuraAsc->RemoveLooseGameplayTags(BlockedTags);
+		if (bIsStunned)
+		{
+			AuraAsc->AddLooseGameplayTags(BlockedTags);
+			StunDebuffComponent->Activate();
+			
+		}
+		else
+		{
+			AuraAsc->RemoveLooseGameplayTags(BlockedTags);
+			StunDebuffComponent->Deactivate();
+		}
+	}
+}
+
+void AAura_PlayerCharacter::OnRep_Burned()
+{
+	if (bIsBurned)
+	{
+		BurnDebuffComponent->Activate();
+	}
+	else
+	{
+		BurnDebuffComponent->Deactivate();
 	}
 }
 
