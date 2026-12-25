@@ -90,6 +90,12 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
 	USkeletalMeshComponent* GetWeapon();
 	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	bool GetIsBeingShocked() const;
+	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	void SetIsBeingShocked(bool bIsBeingShocked);
+	
 	virtual FOnAscRegisteredSignature& GetOnAscRegisteredDelegate() = 0;
 	virtual FOnCharacterDeathSignature& GetOnCharacterDeathDelegate() = 0;
 };

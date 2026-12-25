@@ -42,6 +42,8 @@ public:
 	virtual FOnAscRegisteredSignature& GetOnAscRegisteredDelegate() override;
 	FORCEINLINE virtual FOnCharacterDeathSignature& GetOnCharacterDeathDelegate() override;
 	virtual USkeletalMeshComponent* GetWeapon_Implementation() override;
+	virtual void SetIsBeingShocked_Implementation(bool bIsBeingShocked) override;
+	virtual bool GetIsBeingShocked_Implementation() const override;
 	/* ~End ICombatInterface*/
 	
 	UFUNCTION(netmulticast, Reliable)
@@ -77,6 +79,9 @@ public:
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Burned, BlueprintReadOnly)
 	bool bIsBurned = false;
+	
+	UPROPERTY(Replicated, BlueprintReadOnly)
+	bool bBeingShocked = false;
 	
 	UPROPERTY(BlueprintReadOnly, EditAnywhere ,Category = "Aura|Combat")
 	float BaseWalkSpeed = 600.f;

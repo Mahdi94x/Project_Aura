@@ -152,6 +152,16 @@ USkeletalMeshComponent* AAura_BaseCharacter::GetWeapon_Implementation()
 	return this->Weapon;
 }
 
+void AAura_BaseCharacter::SetIsBeingShocked_Implementation(bool bIsBeingShocked)
+{
+	this->bBeingShocked = bIsBeingShocked;
+}
+
+bool AAura_BaseCharacter::GetIsBeingShocked_Implementation() const
+{
+	return this->bBeingShocked;
+}
+
 void AAura_BaseCharacter::Dissolve()
 {
 	if (IsValid(DissolveMatInst))
@@ -237,6 +247,7 @@ void AAura_BaseCharacter::GetLifetimeReplicatedProps(TArray<class FLifetimePrope
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AAura_BaseCharacter, bIsStunned);
 	DOREPLIFETIME(AAura_BaseCharacter, bIsBurned);
+	DOREPLIFETIME(AAura_BaseCharacter, bBeingShocked);
 }
 
 
