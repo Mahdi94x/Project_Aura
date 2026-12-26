@@ -304,6 +304,27 @@ void FAura_GameplayTags::InitializeNativeGameplayTags()
 			FString("Electrocute Attack Ability Tag")
 		);
 	
+	 /*
+	  * Passive Spells
+	  */
+	GameplayTags.Abilities_Passive_LifeSiphon =
+		 TagsManager.AddNativeGameplayTag(
+			FName("Abilities.Passive.LifeSiphon"),
+			FString("Life Siphon")
+		);
+	
+	GameplayTags.Abilities_Passive_ManaSiphon =
+		 TagsManager.AddNativeGameplayTag(
+			FName("Abilities.Passive.ManaSiphon"),
+			FString("Mana Siphon")
+		);
+	
+	GameplayTags.Abilities_Passive_HaloOfProtection =
+		 TagsManager.AddNativeGameplayTag(
+			FName("Abilities.Passive.HaloOfProtection"),
+			FString("Halo Of Protection")
+		);
+	
 	GameplayTags.Abilities_HitReact =
 		 TagsManager.AddNativeGameplayTag(
 			FName("Abilities.HitReact"),
