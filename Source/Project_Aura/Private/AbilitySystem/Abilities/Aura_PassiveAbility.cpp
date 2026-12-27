@@ -18,7 +18,7 @@ void UAura_PassiveAbility::ActivateAbility(const FGameplayAbilitySpecHandle Hand
 
 void UAura_PassiveAbility::ReceiveDeactivate(const FGameplayTag& AbilityTag)
 {
-	if (AbilityTags.HasTagExact(AbilityTag))
+	if (GetAssetTags().HasTagExact(AbilityTag))
 	{
 		EndAbility(
 			CurrentSpecHandle,
