@@ -32,23 +32,20 @@ public:
 	void ForEachAbility(const FForEachAbilitySignature& Delegate);
 	FDeactivatePassiveAbilitySignature DeactivatePassiveAbilityDelegate;
 	
-	/*Utility func to return ability tag from ability spec*/
+	/*Utility helper functions*/
 	static FGameplayTag GetAbilityTagFromSpec(const FGameplayAbilitySpec& AbilitySpec);
-	
-	/*Utility func to return input tag from ability spec*/
 	static FGameplayTag GetInputTagFromSpec(const FGameplayAbilitySpec& AbilitySpec);
-	
-	/*Utility func to return status tag from ability spec*/
 	static FGameplayTag GetStatusTagFromSpec(const FGameplayAbilitySpec& AbilitySpec);
-	
-	/*Utility func to return status tag from ability Tag, can't be static, using one of the member variables*/
 	FGameplayTag GetStatusFromAbilityTag(const FGameplayTag InAssetTag);
-	
-	/*Utility func to return status tag from ability Tag, can't be static, using one of the member variables*/
-	FGameplayTag GetInputTagFromAbilityTag(const FGameplayTag InAssetTag);
-	
-	/*Utility function to return the already activated ability spec from the asset tag, if the ability is not active it returns a nullptr*/
+	FGameplayTag GetSlotFromAbilityTag(const FGameplayTag InAssetTag);
 	FGameplayAbilitySpec* GetAbilitySpecFromAssetTag(const FGameplayTag& InAssetTag);
+	bool SlotIsEmpty(const FGameplayTag& Slot);
+	static bool AbilityHasSlot(const FGameplayAbilitySpec& Spec, const FGameplayTag& Slot);
+	FGameplayAbilitySpec* GetSpecWithSlot(const FGameplayTag& Slot);
+	bool IsPassiveAbility(const FGameplayAbilitySpec& Spec);
+	static bool AbilityHasAnySlot(const FGameplayAbilitySpec& Spec);
+	static void AssignSlotToAbility(FGameplayAbilitySpec& Spec, const FGameplayTag& Slot);
+	/*Utility helper functions*/
 	
 	void UpdateAbilityStatuses(int32 InLevel);
 	
@@ -68,7 +65,7 @@ public:
 	
 	bool GetDescriptionsByAssetTag(const FGameplayTag& AssetTag, FString& OutDescription, FString& OutNextLevelDescription);
 	
-	void ClearSlot(FGameplayAbilitySpec* Spec);
+	static void ClearSlot(FGameplayAbilitySpec* Spec);
 	void ClearAbilitiesOfSlot(const FGameplayTag& SlotTag);
 	static bool AbilityHasSlotTag(FGameplayAbilitySpec* Spec, const FGameplayTag& SlotTag);
 	

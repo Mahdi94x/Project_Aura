@@ -79,6 +79,7 @@ void UAura_AbilitySystemComponent::AbilityInputTagPressed(const FGameplayTag& In
 void UAura_AbilitySystemComponent::AbilityInputTagHeld(const FGameplayTag& InputTag)
 {
 	if (!InputTag.IsValid()) return;
+	FScopedAbilityListLock ActiveScopeLock(*this);
 	for (auto& AbilitySpec : GetActivatableAbilities())
 	{
 		if (AbilitySpec.GetDynamicSpecSourceTags().HasTagExact(InputTag))
@@ -205,7 +206,58 @@ FGameplayAbilitySpec* UAura_AbilitySystemComponent::GetAbilitySpecFromAssetTag(c
 	return nullptr;
 }
 
-FGameplayTag UAura_AbilitySystemComponent::GetInputTagFromAbilityTag(const FGameplayTag InAssetTag)
+bool UAura_AbilitySystemComponent::SlotIsEmpty(const FGameplayTag& Slot)
+{
+	FScopedAbilityListLock ActiveScopeLock(*this);
+	for (const FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities())
+	{
+		if (AbilityHasSlot(AbilitySpec, Slot))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+bool UAura_AbilitySystemComponent::AbilityHasSlot(const FGameplayAbilitySpec& Spec, const FGameplayTag& Slot)
+{
+	return Spec.GetDynamicSpecSourceTags().HasTagExact(Slot);
+}
+
+FGameplayAbilitySpec* UAura_AbilitySystemComponent::GetSpecWithSlot(const FGameplayTag& Slot)
+{
+	FScopedAbilityListLock ActiveScopeLock(*this);
+	for (FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities())
+	{
+		if (AbilitySpec.GetDynamicSpecSourceTags().HasTagExact(Slot))
+		{
+			return &AbilitySpec;
+		}
+	}
+	return nullptr;
+}
+
+bool UAura_AbilitySystemComponent::IsPassiveAbility(const FGameplayAbilitySpec& Spec)
+{
+	const UAbilityInfo* AbilityInfo = UAura_AbilitySystemLibrary::GetAbilityInfoDa(GetAvatarActor());
+	const FGameplayTag AbilityAssetTag = GetAbilityTagFromSpec(Spec);
+	const FAuraAbilityInfo& Info = AbilityInfo->FindAbilityInfoByTag(AbilityAssetTag);
+	const FGameplayTag AbilityTypeTag = Info.TypeTag;
+	return AbilityTypeTag.MatchesTag(FAura_GameplayTags::Get().Abilities_Type_Passive);
+}
+
+bool UAura_AbilitySystemComponent::AbilityHasAnySlot(const FGameplayAbilitySpec& Spec)
+{
+	return Spec.GetDynamicSpecSourceTags().HasTag(FGameplayTag::RequestGameplayTag(FName("InputTag")));
+}
+
+void UAura_AbilitySystemComponent::AssignSlotToAbility(FGameplayAbilitySpec& Spec, const FGameplayTag& Slot)
+{
+	ClearSlot(&Spec);
+	Spec.GetDynamicSpecSourceTags().AddTag(Slot);
+}
+
+FGameplayTag UAura_AbilitySystemComponent::GetSlotFromAbilityTag(const FGameplayTag InAssetTag)
 {
 	if (const FGameplayAbilitySpec* Spec = GetAbilitySpecFromAssetTag(InAssetTag))
 	{
@@ -251,7 +303,6 @@ void UAura_AbilitySystemComponent::Server_EquipAbility_Implementation(const FGam
 	if (FGameplayAbilitySpec* Spec = GetAbilitySpecFromAssetTag(AssetTag))
 	{
 		const FAura_GameplayTags GameplayTags = FAura_GameplayTags::Get();
-		
 		const FGameplayTag& PrevSlot = GetInputTagFromSpec(*Spec);
 		const FGameplayTag& Status = GetStatusTagFromSpec(*Spec);
 		
@@ -259,7 +310,43 @@ void UAura_AbilitySystemComponent::Server_EquipAbility_Implementation(const FGam
 		
 		if (bStatusValid)
 		{
-			// Remove this input tag from any ability that have it
+			// Handle Activation \ Deactivation for the passive ability
+			
+			if (!SlotIsEmpty(Slot)) // there is an ability in this slot, deactivate and clear the slot
+			{
+				if (FGameplayAbilitySpec* SpecWithSlot = GetSpecWithSlot(Slot))
+				{
+					// if the ability we want to activate is already in the slot, return early
+					if (AssetTag.MatchesTagExact(GetAbilityTagFromSpec(*SpecWithSlot)))
+					{
+						Client_EquipAbility(AssetTag, GameplayTags.Abilities_Status_Equipped, Slot, PrevSlot);
+						return;
+					}
+					
+					// if the abilities are different but both are passive
+					if (IsPassiveAbility(*SpecWithSlot))
+					{
+						DeactivatePassiveAbilityDelegate.Broadcast(GetAbilityTagFromSpec(*SpecWithSlot));
+					}
+					
+					ClearSlot(SpecWithSlot);
+				}
+			}
+			
+			// ability doesn't have a slot (it is not active)
+			if (!AbilityHasAnySlot(*Spec))
+			{
+				if (IsPassiveAbility(*Spec)) TryActivateAbility(Spec->Handle);
+			}
+			// adding the input tag after activating the ability
+			AssignSlotToAbility(*Spec, Slot);
+			// replication
+			MarkAbilitySpecDirty(*Spec);
+		}
+		Client_EquipAbility(AssetTag, GameplayTags.Abilities_Status_Equipped, Slot, PrevSlot);
+	}
+	/* Old Algorithm
+			 * Remove this input tag from any ability that have it
 			ClearAbilitiesOfSlot(Slot);
 			
 			// Clear this ability slot just in case it's a different slot
@@ -272,11 +359,7 @@ void UAura_AbilitySystemComponent::Server_EquipAbility_Implementation(const FGam
 			{
 				Spec->GetDynamicSpecSourceTags().RemoveTag(GameplayTags.Abilities_Status_Unlocked);
 				Spec->GetDynamicSpecSourceTags().AddTag(GameplayTags.Abilities_Status_Equipped);
-			}
-			MarkAbilitySpecDirty(*Spec);
-		}
-		Client_EquipAbility(AssetTag, GameplayTags.Abilities_Status_Equipped, Slot, PrevSlot);
-	}
+			}*/
 }
 
 void UAura_AbilitySystemComponent::Client_EquipAbility_Implementation(const FGameplayTag& AssetTag,
@@ -303,7 +386,6 @@ void UAura_AbilitySystemComponent::ClearSlot(FGameplayAbilitySpec* Spec)
 	{
 		const FGameplayTag& Slot = GetInputTagFromSpec(*Spec);
 		Spec->GetDynamicSpecSourceTags().RemoveTag(Slot);
-		MarkAbilitySpecDirty(*Spec);
 	}
 }
 

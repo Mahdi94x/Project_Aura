@@ -115,7 +115,7 @@ void USpellMenuWidgetController::EquipButtonPressed()
 	const FGameplayTag SelectedStatus = GetAuraAsc()->GetStatusFromAbilityTag(SelectedAbility.AbilityAssetTag);
 	if (SelectedStatus.MatchesTagExact(FAura_GameplayTags::Get().Abilities_Status_Equipped))
 	{
-		SelectedSlot = GetAuraAsc()->GetInputTagFromAbilityTag(SelectedAbility.AbilityAssetTag);
+		SelectedSlot = GetAuraAsc()->GetSlotFromAbilityTag(SelectedAbility.AbilityAssetTag);
 	}
 }
 
