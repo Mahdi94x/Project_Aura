@@ -310,8 +310,6 @@ void UAura_AbilitySystemComponent::Server_EquipAbility_Implementation(const FGam
 		
 		if (bStatusValid)
 		{
-			// Handle Activation \ Deactivation for the passive ability
-			
 			if (!SlotIsEmpty(Slot)) // there is an ability in this slot, deactivate and clear the slot
 			{
 				if (FGameplayAbilitySpec* SpecWithSlot = GetSpecWithSlot(Slot))
@@ -326,6 +324,7 @@ void UAura_AbilitySystemComponent::Server_EquipAbility_Implementation(const FGam
 					// if the abilities are different but both are passive
 					if (IsPassiveAbility(*SpecWithSlot))
 					{
+						MultiCast_ActivatePassiveEffect(GetAbilityTagFromSpec(*SpecWithSlot), false);
 						DeactivatePassiveAbilityDelegate.Broadcast(GetAbilityTagFromSpec(*SpecWithSlot));
 					}
 					
@@ -336,7 +335,11 @@ void UAura_AbilitySystemComponent::Server_EquipAbility_Implementation(const FGam
 			// ability doesn't have a slot (it is not active)
 			if (!AbilityHasAnySlot(*Spec))
 			{
-				if (IsPassiveAbility(*Spec)) TryActivateAbility(Spec->Handle);
+				if (IsPassiveAbility(*Spec))
+				{
+					TryActivateAbility(Spec->Handle);
+					MultiCast_ActivatePassiveEffect(AssetTag, true);
+				}
 			}
 			// adding the input tag after activating the ability
 			AssignSlotToAbility(*Spec, Slot);
@@ -345,21 +348,6 @@ void UAura_AbilitySystemComponent::Server_EquipAbility_Implementation(const FGam
 		}
 		Client_EquipAbility(AssetTag, GameplayTags.Abilities_Status_Equipped, Slot, PrevSlot);
 	}
-	/* Old Algorithm
-			 * Remove this input tag from any ability that have it
-			ClearAbilitiesOfSlot(Slot);
-			
-			// Clear this ability slot just in case it's a different slot
-			ClearSlot(Spec);
-			
-			// now assign this ability to this slot
-			Spec->GetDynamicSpecSourceTags().AddTag(Slot);
-			
-			if (Status == GameplayTags.Abilities_Status_Unlocked)
-			{
-				Spec->GetDynamicSpecSourceTags().RemoveTag(GameplayTags.Abilities_Status_Unlocked);
-				Spec->GetDynamicSpecSourceTags().AddTag(GameplayTags.Abilities_Status_Equipped);
-			}*/
 }
 
 void UAura_AbilitySystemComponent::Client_EquipAbility_Implementation(const FGameplayTag& AssetTag,
@@ -397,6 +385,13 @@ bool UAura_AbilitySystemComponent::AbilityHasSlotTag(FGameplayAbilitySpec* Spec,
 	}
 	return false;
 }
+
+void UAura_AbilitySystemComponent::MultiCast_ActivatePassiveEffect_Implementation(const FGameplayTag& AssetTag,
+	bool bActivate)
+{
+	ActivatePassiveEffectDelegate.Broadcast(AssetTag, bActivate);
+}
+
 bool UAura_AbilitySystemComponent::GetDescriptionsByAssetTag( const FGameplayTag& AssetTag, FString& OutDescription,
                                                               FString& OutNextLevelDescription)
 {

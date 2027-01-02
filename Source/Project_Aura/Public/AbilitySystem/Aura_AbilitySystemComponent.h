@@ -8,11 +8,12 @@
 
 class UAura_AbilitySystemComponent;
 DECLARE_MULTICAST_DELEGATE_OneParam(FEffectAssetTags, const FGameplayTagContainer& /*AssetTags*/);
-DECLARE_MULTICAST_DELEGATE(FStartupAbilitiesGivenSignature);
+DECLARE_MULTICAST_DELEGATE(FStartupAbilitiesGivenSignature /*NoParams*/);
 DECLARE_DELEGATE_OneParam(FForEachAbilitySignature, const FGameplayAbilitySpec&);
 DECLARE_MULTICAST_DELEGATE_ThreeParams(FAbilityStatusChangedSignature, const FGameplayTag& /*AssetTag*/, const FGameplayTag& /*StatusTag*/, int32 /*AbilityLevel*/);
 DECLARE_MULTICAST_DELEGATE_FourParams(FAbilityEquippedSignature, const FGameplayTag& /*AssetTags*/, const FGameplayTag& /*Status*/, const FGameplayTag& /*Slot*/ , const FGameplayTag& /*PrevSlot*/)
 DECLARE_MULTICAST_DELEGATE_OneParam(FDeactivatePassiveAbilitySignature, const FGameplayTag& /*AbilityTag*/)
+DECLARE_MULTICAST_DELEGATE_TwoParams(FActivatePassiveEffectSignature, const FGameplayTag& /*AssetTag*/, bool /*bActivate*/);
 
 UCLASS()
 class PROJECT_AURA_API UAura_AbilitySystemComponent : public UAbilitySystemComponent
@@ -30,7 +31,6 @@ public:
 	void AbilityInputTagHeld(const FGameplayTag& InputTag);
 	void AbilityInputTagReleased(const FGameplayTag& InputTag);
 	void ForEachAbility(const FForEachAbilitySignature& Delegate);
-	FDeactivatePassiveAbilitySignature DeactivatePassiveAbilityDelegate;
 	
 	/*Utility helper functions*/
 	static FGameplayTag GetAbilityTagFromSpec(const FGameplayAbilitySpec& AbilitySpec);
@@ -63,6 +63,9 @@ public:
 	UFUNCTION(Client, Reliable)
 	void Client_EquipAbility(const FGameplayTag& AssetTag, const FGameplayTag& StatusTag, const FGameplayTag& Slot, const FGameplayTag& PrevSlot);
 	
+	UFUNCTION(NetMulticast, Reliable)
+	void MultiCast_ActivatePassiveEffect(const FGameplayTag& AssetTag, bool bActivate);
+	
 	bool GetDescriptionsByAssetTag(const FGameplayTag& AssetTag, FString& OutDescription, FString& OutNextLevelDescription);
 	
 	static void ClearSlot(FGameplayAbilitySpec* Spec);
@@ -73,6 +76,9 @@ public:
 	FStartupAbilitiesGivenSignature AbilitiesGivenDelegate;
 	FAbilityStatusChangedSignature AbilityStatusChangedDelegate;
 	FAbilityEquippedSignature AbilityEquippedDelegate;
+	FActivatePassiveEffectSignature ActivatePassiveEffectDelegate;
+	FDeactivatePassiveAbilitySignature DeactivatePassiveAbilityDelegate;
+	
 	bool bStartupAbilitiesGiven = false;
 	
 protected:
